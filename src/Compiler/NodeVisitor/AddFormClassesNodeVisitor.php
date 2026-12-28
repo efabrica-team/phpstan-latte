@@ -40,7 +40,6 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_ as StmtClass_;
 use PhpParser\Node\Stmt\Echo_;
 use PhpParser\Node\Stmt\Expression;
-use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\PropertyProperty;
 use PhpParser\Node\Stmt\Return_;
@@ -52,11 +51,9 @@ use PHPStan\ShouldNotHappenException;
 use PHPStan\Type\Constant\ConstantStringType;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\VerbosityLevel;
-use function array_merge;
 use function array_reverse;
 use function end;
 use function explode;
-use function in_array;
 use function spl_object_hash;
 use function str_replace;
 
@@ -76,9 +73,6 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
 
     /** @var array<array{node: string, control: string}> */
     private array $errorControlNodes = [];
-
-    /** @var string[] */
-    private array $possibleAlwaysTrueLabels = [];
 
     public function __construct(NameResolver $nameResolver)
     {
@@ -185,58 +179,6 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
                     );
                 }
             }
-        } elseif ($node instanceof ArrayDimFetch) {
-            if ($this->actualForm === null) {
-                return null;
-            }
-
-            if (!$node->var instanceof FuncCall) {
-                return null;
-            }
-
-            if ($this->nameResolver->resolve($node->var) !== 'end') {
-                return null;
-            }
-
-            if (!$node->var->args[0] instanceof Arg) {
-                return null;
-            }
-
-            if (!$this->isFormsStack($node->var->args[0]->value)) {
-                return null;
-            }
-
-            $formControl = null;
-            if ($node->dim instanceof String_ || $node->dim instanceof LNumber) {
-                $controlName = (string)$node->dim->value;
-                // TODO remove when container are supported
-                $controlNameParts = explode('-', $controlName);
-                $controlName = end($controlNameParts);
-                $formControl = $this->actualForm->getControl($controlName);
-                if ($formControl === null) {
-                    $this->errorControlNodes[] = [
-                        'node' => $this->findParentStmt($node),
-                        'control' => $controlName,
-                    ];
-                    return null;
-                }
-
-                $formControlType = $formControl->getType();
-                if ((new ObjectType('Nette\Forms\Controls\CheckboxList'))->isSuperTypeOf($formControlType)->yes() || (new ObjectType('Nette\Forms\Controls\RadioList'))->isSuperTypeOf($formControlType)->yes()) {
-                    $this->possibleAlwaysTrueLabels[] = $this->findParentStmt($node);
-                }
-            } elseif ($node->dim instanceof Variable) {
-                // dynamic control
-            } else {
-                return null;
-            }
-
-            $node->var = new Variable('form');
-            if ($formControl !== null) {
-                $node->setAttribute('formControl', $formControl);
-            }
-
-            return $node;
         }
 
         return null;
@@ -253,41 +195,6 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
                 $errorNode = $error->toNode();
                 $errorNode->setAttributes($node->getAttributes());
                 return $errorNode;
-            }
-        }
-
-        /**
-         * Replace:
-         * <code>
-         * if ($ʟ_label = $form["foo"]->getLabel()) {
-         *     echo $ʟ_label;
-         * }
-         * </code>
-         *
-         * With:
-         * <code>
-         * $ʟ_label = $form["foo"]->getLabel();
-         * echo $ʟ_label;
-         * </code>
-         *
-         * for RadioList and CheckboxList methods getLabel, getLabelPart, getControlPart
-         */
-        if ($node instanceof If_) {
-            foreach ($this->possibleAlwaysTrueLabels as $possibleAlwaysTrueLabel) {
-                if ($possibleAlwaysTrueLabel === spl_object_hash($node)) {
-                    if ($node->cond instanceof Assign) {
-                        if (in_array($this->nameResolver->resolve($node->cond->var), ['ʟ_label', '_label'], true) &&
-                            (
-                                $node->cond->expr instanceof MethodCall && in_array($this->nameResolver->resolve($node->cond->expr), ['getLabel', 'getLabelPart', 'getControlPart'], true) ||
-                                $node->cond->expr instanceof ArrayDimFetch && $node->cond->expr->var instanceof Array_ && isset($node->cond->expr->var->items[0]) && $node->cond->expr->var->items[0]->value instanceof MethodCall && in_array($this->nameResolver->resolve($node->cond->expr->var->items[0]->value), ['getLabel', 'getLabelPart', 'getControlPart'], true)
-                            )
-                        ) {
-                            $expression = new Expression($node->cond);
-                            $expression->setAttributes($node->getAttributes());
-                            return array_merge([$expression], $node->stmts);
-                        }
-                    }
-                }
             }
         }
 

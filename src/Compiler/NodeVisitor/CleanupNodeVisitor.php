@@ -29,7 +29,6 @@ use PhpParser\NodeVisitorAbstract;
 use function array_shift;
 use function count;
 use function implode;
-use function in_array;
 
 final class CleanupNodeVisitor extends NodeVisitorAbstract
 {
@@ -101,15 +100,14 @@ final class CleanupNodeVisitor extends NodeVisitorAbstract
             }
 
             // Prevent unwanted errors on dynamic components
-            if (($node->cond instanceof FuncCall && $this->nameResolver->resolve($node->cond->name) === 'is_object') ||
-                $node->cond instanceof BooleanNot && $node->cond->expr instanceof FuncCall && $this->nameResolver->resolve($node->cond->expr->name) === 'is_object'
-            ) {
+            $negatedCall = $node->cond instanceof BooleanNot ? $node->cond->expr : null;
+            if ($negatedCall instanceof FuncCall && $this->nameResolver->resolve($negatedCall->name) === 'is_object') {
                 $firstStmt = $node->stmts[0] ?? null;
 
                 if ($firstStmt instanceof Expression &&
                     $firstStmt->expr instanceof Assign &&
                     $firstStmt->expr->var instanceof Variable &&
-                    in_array($varName = $this->nameResolver->resolve($firstStmt->expr->var), ['_tmp', 'ʟ_tmp'], true)
+                    $this->nameResolver->resolve($firstStmt->expr->var) === 'ʟ_tmp'
                 ) {
                     $docComment = $node->getDocComment();
                     $docComments = $docComment ? [$docComment->getText()] : [];
@@ -117,9 +115,9 @@ final class CleanupNodeVisitor extends NodeVisitorAbstract
                     $node->setDocComment(new Doc(implode("\n", $docComments)));
 
                     $nodes = [];
-                    if ($node->cond instanceof BooleanNot && $node->cond->expr instanceof FuncCall && isset($node->cond->expr->getArgs()[0])) { // latte 3
-                        $nodes[] = new Expression($node->cond->expr->getArgs()[0]->value);
-                        $node->cond->expr->args[0] = new Arg(new Variable($varName));
+                    if (isset($negatedCall->getArgs()[0])) {
+                        $nodes[] = new Expression($negatedCall->getArgs()[0]->value);
+                        $negatedCall->args[0] = new Arg(new Variable('ʟ_tmp'));
                     }
 
                     $elseIgnore = new Nop();
@@ -128,7 +126,7 @@ final class CleanupNodeVisitor extends NodeVisitorAbstract
 
                     $nodes[] = $node;
 
-                    $guardNode = new If_(new Identical(new Variable($varName), new ConstFetch(new Name('null'))), [
+                    $guardNode = new If_(new Identical(new Variable('ʟ_tmp'), new ConstFetch(new Name('null'))), [
                         'stmts' => [
                             new Expression(new Throw_(new New_(new Name(InvalidArgumentException::class)))),
                         ],

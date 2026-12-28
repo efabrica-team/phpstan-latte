@@ -2,10 +2,14 @@
 
 ## [unreleased]
 
+### Removed
 - Drop support for PHP older than 8.2 (**BC break**)
+- Drop support for Latte 2 (**BC break**)
+- Removed Latte 2 only configuration option `latte > macros` (**BC break**)
 
 ## [0.21.0] - 2026-12-28
 
+### Added
 - Compatibility with new Latte 3.0 and PHPStan versions
 
 ## [0.20.0] - 2026-04-08

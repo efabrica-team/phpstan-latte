@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Efabrica\PHPStanLatte\Compiler\NodeVisitor;
 
 use Closure;
-use Efabrica\PHPStanLatte\Compiler\LatteVersion;
 use Efabrica\PHPStanLatte\Compiler\NodeVisitor\Behavior\ExprTypeNodeVisitorBehavior;
 use Efabrica\PHPStanLatte\Compiler\NodeVisitor\Behavior\ExprTypeNodeVisitorInterface;
 use Efabrica\PHPStanLatte\Compiler\NodeVisitor\Behavior\FiltersNodeVisitorBehavior;
@@ -53,7 +52,6 @@ use function is_array;
 use function is_string;
 use function str_contains;
 use function str_starts_with;
-use function strtolower;
 
 final class ChangeFiltersNodeVisitor extends NodeVisitorAbstract implements FiltersNodeVisitorInterface, ExprTypeNodeVisitorInterface, ScopeNodeVisitorInterface
 {
@@ -117,13 +115,12 @@ final class ChangeFiltersNodeVisitor extends NodeVisitorAbstract implements Filt
         }
 
         $filterName = $dynamicName->name->name;
-        $filterName = LatteVersion::isLatte2() ? strtolower($filterName) : $filterName; // latte 3 is case-sensitive with filters
         return $this->createFilterCallNode($filterName, $node->getArgs());
     }
 
     private function createFilterVariableName(string $filterName): string
     {
-        return '__filter__' . (LatteVersion::isLatte2() ? strtolower($filterName) : $filterName);
+        return '__filter__' . $filterName;
     }
 
     /**

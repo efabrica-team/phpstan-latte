@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Efabrica\PHPStanLatte\Compiler\NodeVisitor;
 
-use Efabrica\PHPStanLatte\Compiler\LatteVersion;
 use Efabrica\PHPStanLatte\Compiler\NodeVisitor\Behavior\ComponentsNodeVisitorBehavior;
 use Efabrica\PHPStanLatte\Compiler\NodeVisitor\Behavior\ComponentsNodeVisitorInterface;
 use Efabrica\PHPStanLatte\Compiler\TypeToPhpDoc;
@@ -22,13 +21,13 @@ use function ucfirst;
 /**
  * changed output from:
  * <code>
- * $_tmp = $this->global->uiControl->getComponent("someName");
+ * $ʟ_tmp = $this->global->uiControl->getComponent("someName");
  * </code>
  *
  * to:
  * <code>
- * /** @var SomeTypeControl $_tmp
- * $_tmp = $this->global->uiControl->getComponent("someName");
+ * /** @var SomeTypeControl $ʟ_tmp
+ * $ʟ_tmp = $this->global->uiControl->getComponent("someName");
  * </code>
  */
 final class AddTypeToComponentNodeVisitor extends NodeVisitorAbstract implements ComponentsNodeVisitorInterface
@@ -83,12 +82,10 @@ final class AddTypeToComponentNodeVisitor extends NodeVisitorAbstract implements
         $originalDocComment = $node->getDocComment();
         $originalDocCommentText = $originalDocComment ? $originalDocComment->getText() : '';
 
-        $tmpVarName = LatteVersion::isLatte2() ? '$_tmp' : '$ʟ_tmp';
-
         $component = $this->findComponentByName($this->components, $componentName);
         $componentType = $component !== null ? $this->typeToPhpDoc->toPhpDocString($component->getType()) : 'mixed';
         $safeComponentType = $componentType !== 'mixed' ? $componentType : '\Nette\ComponentModel\IComponent';
-        $node->setDocComment(new Doc($originalDocCommentText . "\n" . '/** @var ' . $safeComponentType . ' ' . $tmpVarName . ' */'));
+        $node->setDocComment(new Doc($originalDocCommentText . "\n" . '/** @var ' . $safeComponentType . ' $ʟ_tmp */'));
 
         if ($component === null) {
             $error = new Error('Component with name "' . $componentName . '" probably doesn\'t exist.');
