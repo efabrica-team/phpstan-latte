@@ -1,6 +1,8 @@
 # Change Log
 
-- Compatibility with new Latte and PHPStan versions
+## [0.21.0] - 2026-12-28
+
+- Compatibility with new Latte 3.0 and PHPStan versions
 
 ## [0.20.0] - 2026-04-08
 
