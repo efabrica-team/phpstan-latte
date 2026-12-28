@@ -193,14 +193,7 @@ final class LatteTemplatesRule implements Rule
                 $compileFilePath = $this->latteToPhpCompiler->compileFile($template, $context);
                 $compiledTemplates[$compileFilePath] = $template;
             } catch (CompileException $e) {
-                $ruleErrorBuilder = RuleErrorBuilder::message($e->getMessage())
-                    ->identifier('latte.compileError')
-                    ->file($template->getPath())
-                    ->metadata(['context' => $context]);
-                if ($e->sourceLine) {
-                    $ruleErrorBuilder->line($e->sourceLine);
-                }
-                $errors[] = $ruleErrorBuilder->build();
+                $errors[] = $this->errorBuilder->buildCompileError($e, $templatePath, $context);
                 continue;
             } catch (ParseException $e) {
                 $errors = array_merge($errors, $this->errorBuilder->buildErrors([new Error($e->getMessage(), $template->getPath(), $e->getSourceLine())], $templatePath, $e->getCompileFilePath(), $context));

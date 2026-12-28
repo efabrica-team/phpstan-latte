@@ -9,6 +9,7 @@ use Efabrica\PHPStanLatte\Error\LineMapper\LineMap;
 use Efabrica\PHPStanLatte\Error\LineMapper\LineMapper;
 use Efabrica\PHPStanLatte\Error\Transformer\ErrorTransformerInterface;
 use Efabrica\PHPStanLatte\LinkProcessor\PresenterFactoryFaker;
+use Latte\CompileException;
 use PHPStan\Analyser\Error;
 use PHPStan\Rules\FileRuleError;
 use PHPStan\Rules\IdentifierRuleError;
@@ -155,6 +156,23 @@ final class ErrorBuilder
         }
         if ($this->shouldErrorBeIgnored($error->getMessage())) {
             return null;
+        }
+        return $ruleErrorBuilder->build();
+    }
+
+    public function buildCompileError(CompileException $exception, string $templatePath, string $context): IdentifierRuleError
+    {
+        $error = $this->transformError(new LatteError($exception->getMessage()));
+
+        $ruleErrorBuilder = RuleErrorBuilder::message($error->getMessage())
+            ->file($templatePath)
+            ->identifier('latte.compileError')
+            ->metadata(['context' => $context]);
+        if ($exception->position) {
+            $ruleErrorBuilder->line($exception->position->line);
+        }
+        if ($error->getTip()) {
+            $ruleErrorBuilder->tip($error->getTip());
         }
         return $ruleErrorBuilder->build();
     }
