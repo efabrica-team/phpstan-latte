@@ -29,6 +29,8 @@ jobs:
           coverage: none # disable xdebug, pcov
 
       - name: Composer update
+        env:
+          COMPOSER_POLICY_ADVISORIES_BLOCK: ${{ matrix.php < 8.3 && '0' || '1' }}
         run: composer update --prefer-lowest --no-progress --no-interaction
 
       - name: PHPStan analyse

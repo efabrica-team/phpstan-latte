@@ -74,7 +74,9 @@ parameters:
             path: src/Compiler/Compiler/AbstractCompiler.php
 
         -
-            message: '#^Call to function is_array\(\) with array{0: string, 1: string, 2\?: string} will always evaluate to true\.$#'
+            messages:
+                - '#^Call to function is_array\(\) with array{string, string, string} will always evaluate to true\.$#'
+                - '#^Strict comparison using === between 3 and 3 will always evaluate to true\.$#'
             path: src/LinkProcessor/FakePresenterFactory.php
 
         -
@@ -194,6 +196,14 @@ parameters:
                 - '#^Doing instanceof PHPStan\\Type\\ObjectType is error-prone and deprecated\. Use Type\:\:isObject\(\) or Type\:\:getObjectClassNames\(\) instead\.$#'
                 - '#^Doing instanceof PHPStan\\Type\\Generic\\GenericObjectType is error-prone and deprecated\.$#'
             path: src/LatteContext/Collector/ComponentCollector.php
+        -
+            messages:
+                - '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+                - '#^Parameter \#1 \$object of function get_class expects object, mixed given\.$#'
+            paths:
+                - src/Compiler/NodeVisitor/ChangeFiltersNodeVisitor.php
+                - src/Compiler/NodeVisitor/ChangeFunctionsNodeVisitor.php
+            reportUnmatched: false
         -
             # present only in nette/utils 4
             message: '#^PHPDoc tag @var with type SplFileInfo is not subtype of native type Nette\\Utils\\FileInfo\.$#'

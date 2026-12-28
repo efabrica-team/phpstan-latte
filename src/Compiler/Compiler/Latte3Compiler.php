@@ -20,6 +20,7 @@ use function is_array;
 use function is_object;
 use function md5;
 use function preg_replace;
+use function str_replace;
 
 final class Latte3Compiler extends AbstractCompiler
 {
@@ -88,12 +89,15 @@ final class Latte3Compiler extends AbstractCompiler
         $this->engine->applyPasses($templateNode);
         $className = $this->generateClassName();
         $templateGenerator = new TemplateGenerator();
-        $phpContent = $templateGenerator->generate(
-            $templateNode,
-            $className,
-            $this->generateClassComment($className, $context),
-            $this->strictMode
-        );
+        /** @var string $phpContent */
+        $phpContent = $templateGenerator->generate($templateNode, $className, null, $this->strictMode);
+        $classComment = str_replace('*/', '* /', $this->generateClassComment($className, $context));
+        $phpContent = preg_replace(
+            '/^final class ' . $className . '\b/m',
+            "/**{$classComment} */\nfinal class {$className}",
+            $phpContent,
+            1
+        ) ?: '';
         $phpContent = $this->fixLines($phpContent);
         $phpContent = $this->addTypes($phpContent, $className, $actualClass);
         return $phpContent;
