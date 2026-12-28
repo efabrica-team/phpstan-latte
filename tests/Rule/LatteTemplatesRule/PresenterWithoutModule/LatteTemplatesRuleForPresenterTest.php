@@ -10,7 +10,6 @@ use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\F
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Fixtures\VariablesPresenter;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Source\CustomFormRenderer;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Source\SomeControl;
-use const PHP_VERSION_ID;
 
 final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
 {
@@ -957,11 +956,7 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 'translate_new.latte',
             ];
 
-            $filterStringType = 'bool|float|int|';
-            if (PHP_VERSION_ID < 80000) {
-                $filterStringType .= 'Latte\Runtime\HtmlStringable|Nette\HtmlStringable|';
-            }
-            $filterStringType .= 'string|Stringable|null';
+            $filterStringType = 'bool|float|int|string|Stringable|null';
 
             $expectedErrors[] = [
                 'Parameter #1 $s of static method Latte\Runtime\Filters::lower() expects ' . $filterStringType . ', stdClass given.',

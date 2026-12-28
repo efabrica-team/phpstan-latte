@@ -1,5 +1,9 @@
 # Change Log
 
+## [unreleased]
+
+- Drop support for PHP older than 8.2 (**BC break**)
+
 ## [0.21.0] - 2026-12-28
 
 - Compatibility with new Latte 3.0 and PHPStan versions
