@@ -16,7 +16,7 @@ final class FormsPresenter extends ParentPresenter
     public function actionDefault(): void
     {
         parent::actionDefault();
-        $this->template->dynamicVariable = $this->name;
+        $this->template->dynamicVariable = $this->getName() ?? '';
         $this->template->dynamicPropertyFetch = new stdClass();
         $this->template->slide = new stdClass();
     }
@@ -59,7 +59,7 @@ final class FormsPresenter extends ParentPresenter
             ->addRule(Form::EMAIL);
         $form->addPassword('password', 'Passowrd')
             ->setRequired();
-        $dynamicVariable = $this->name;
+        $dynamicVariable = $this->getName() ?? '';
         $form->addText($dynamicVariable, 'Dynamic name (variable)');
 
         $dynamicPropertyFetch = new stdClass();

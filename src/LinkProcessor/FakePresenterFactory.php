@@ -19,7 +19,7 @@ final class FakePresenterFactory extends PresenterFactory
     private array $mapping = [];
 
     /**
-     * @param array<string, string|array{string, string}|array{string, string, string}> $mapping
+     * @param array<string, string|array{string, string, string}> $mapping
      */
     public function setFakeMapping(array $mapping): FakePresenterFactory
     {

@@ -73,6 +73,9 @@ final class ErrorBuilder
         '/Cannot convert mixed to .*\./',
         '/Call to function array_key_exists\(\) with .* will always evaluate to (true|false)\./',
         '/Parameter #2 \$array of function implode expects array<string>, array<int, mixed> given\./', // n:class generates implode with mixed array
+        '/Value assigned to variable .* is never read/',
+        '/is assigned value .* but it already has that value/',
+        '/Coalesce operator \?\? is unnecessary/',
     ];
 
     /** @var string[] */
