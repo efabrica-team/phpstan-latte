@@ -10,7 +10,6 @@ use PHPStan\PhpDoc\TypeStringResolver;
 use PHPStan\PhpDocParser\Printer\Printer;
 use PHPStan\Type\Type;
 use PHPStan\Type\VerbosityLevel;
-use ReturnTypeWillChange;
 use function array_map;
 use function json_encode;
 use function md5;
@@ -87,7 +86,6 @@ final class Component implements NameTypeItem, JsonSerializable
     /**
      * @return array<string, mixed>
      */
-    #[ReturnTypeWillChange]
     public function jsonSerialize(): array
     {
         return [

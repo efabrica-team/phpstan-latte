@@ -13,7 +13,6 @@ use JsonSerializable;
 use PHPStan\PhpDoc\TypeStringResolver;
 use PHPStan\PhpDocParser\Printer\Printer;
 use PHPStan\Type\Type;
-use ReturnTypeWillChange;
 use function array_map;
 use function json_encode;
 use function md5;
@@ -113,8 +112,10 @@ final class Form implements NameTypeItem, ControlHolderInterface, JsonSerializab
         ]));
     }
 
-    #[ReturnTypeWillChange]
-    public function jsonSerialize()
+    /**
+     * @return array<string, mixed>
+     */
+    public function jsonSerialize(): array
     {
         return [
             'name' => $this->name,

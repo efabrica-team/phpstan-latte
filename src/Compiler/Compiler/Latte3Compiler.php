@@ -89,6 +89,7 @@ final class Latte3Compiler extends AbstractCompiler
         $this->engine->applyPasses($templateNode);
         $className = $this->generateClassName();
         $templateGenerator = new TemplateGenerator();
+        /** @var string $phpContent */
         $phpContent = $templateGenerator->generate($templateNode, $className, null, $this->strictMode);
         $classComment = str_replace('*/', '* /', $this->generateClassComment($className, $context));
         $phpContent = preg_replace(

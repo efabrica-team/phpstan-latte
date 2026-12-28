@@ -8,7 +8,6 @@ use Efabrica\PHPStanLatte\Template\Form\Behavior\ControlHolderBehavior;
 use Efabrica\PHPStanLatte\Template\NameItem;
 use JsonSerializable;
 use PHPStan\PhpDoc\TypeStringResolver;
-use ReturnTypeWillChange;
 use function array_map;
 use function json_encode;
 use function md5;
@@ -41,8 +40,10 @@ final class Group implements NameItem, ControlHolderInterface, JsonSerializable
         ]));
     }
 
-    #[ReturnTypeWillChange]
-    public function jsonSerialize()
+    /**
+     * @return array<string, mixed>
+     */
+    public function jsonSerialize(): array
     {
         return [
             'name' => $this->name,
