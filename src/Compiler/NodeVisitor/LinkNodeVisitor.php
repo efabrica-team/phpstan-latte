@@ -135,7 +135,7 @@ final class LinkNodeVisitor extends NodeVisitorAbstract implements ActualClassNo
             $expressions = $linkProcessor->createLinkExpressions($targetName, $linkParams, $attributes);
         } catch (InvalidPresenterException $e) {
             $errorNode = (new Error($e->getMessage()))
-                ->setTip('Check if your PHPStan configuration for latte > applicationMapping is correct. See https://github.com/efabrica-team/phpstan-latte/docs/configuration.md#applicationmapping')
+                ->setTip('Check if your PHPStan configuration for latte > applicationMapping is correct. See https://github.com/efabrica-team/phpstan-latte/blob/main/docs/configuration.md#applicationmapping')
                 ->toNode();
             $errorNode->setAttributes($attributes);
             return [$errorNode];
