@@ -1,0 +1,34 @@
+{layout none}
+{form detached firstForm}
+    {input text}
+    {input nonExistingDetached}
+{/form}
+
+{form containerForm}
+    {form scope part3-0}
+        {input title}
+        {input nonExistingScope}
+    {/form}
+    {input nonExistingAfterScope}
+{/form}
+{form scope firstForm}
+    {input text}
+    {input nonExistingScopeForm}
+{/form}
+
+{form containerForm}
+    {foreach ['part1', 'part2'] as $partName}
+        {form scope $partName}{/form}
+    {/foreach}
+{/form}
+{define scopeInBlock}
+    {form scope part1}
+        {input text1}
+    {/form}
+{/define}
+{form firstForm}
+    {var $otherForm = $control['secondForm']}
+    {form detached $otherForm}
+        {input select}
+    {/form}
+{/form}

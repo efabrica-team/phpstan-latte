@@ -21,3 +21,12 @@
 {$someObject|capitalize}
 {$subtitle|slice: 0, 2}
 {/block}
+
+{capture $captured}<b>captured</b>{/capture}
+{$captured|stripHtml}
+{foreach (new ArrayIterator(['foo', 'bar'])|slice: 0, 1) as $item}{$item}{/foreach}
+
+<textarea>{$someObject}</textarea>
+<style>{$someObject}</style>
+<script>{$someObject}</script>
+<!-- {$someObject} -->

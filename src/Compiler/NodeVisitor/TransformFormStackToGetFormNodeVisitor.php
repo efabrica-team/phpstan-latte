@@ -50,16 +50,15 @@ final class TransformFormStackToGetFormNodeVisitor extends NodeVisitorAbstract i
             return null;
         }
 
-        if (!$node->expr instanceof Assign) {
+        // nette/forms < 3.3 assigns form also to $this->global->formsStack[]
+        $dim = $node->expr instanceof Assign ? $node->expr->expr : $node->expr;
+        if (!$dim instanceof ArrayDimFetch) {
             return null;
         }
 
-        if (!$node->expr->expr instanceof ArrayDimFetch) {
+        if ($this->nameResolver->resolve($dim->var) !== 'uiControl') {
             return null;
         }
-
-        /** @var ArrayDimFetch $dim */
-        $dim = $node->expr->expr;
 
         if (!$dim->dim instanceof Variable) {
             return null;

@@ -44,6 +44,7 @@ final class ErrorBuilder
         '/Cannot access property (.*?) on Latte\\\\Essential\\\\CachingIterator\|null\./', // inner foreach cause that phpstan thinks there is null in CachingIterator
         '/Cannot call method (.*?) on Latte\\\\Essential\\\\CachingIterator\|null\./', // inner foreach cause that phpstan thinks there is null in CachingIterator
         '/Parameter #3 \$s of static method Latte\\\\Runtime\\\\Filters::convertTo\(\) expects string, mixed given\./', // latte 3 internal error
+        '/Parameter #3 \$s of static method Latte\\\\Runtime\\\\Helpers::convertTo\(\) expects .*, mixed given\./', // latte 3.1 internal error
         '/Cannot call method addAttributes\(\) on Nette\\\\Utils\\\\Html\|string\./', // we will not test latte compiler itself
         '/Cannot call method addAttributes\(\) on Nette\\\\Utils\\\\Html\|null\./', // we will not test latte compiler itself
         '/Instantiated class MissingBlockParameter not found\./', # missing block parameter palceholder
@@ -51,6 +52,7 @@ final class ErrorBuilder
         '/Variable \$ʟ_it on left side of \?\? is never defined\./', // $ʟ_it in try / catch in foreach is never defined
         '/Cannot call method render\(\) on mixed\./', // redundant error for unknown components with phpstan-nette extension
         '/PHPDoc tag @var for variable \$__variables__ has no value type specified in iterable type array\./', // fake variable $__variables__ can have not specified array type
+        '/PHPDoc tag @var for variable \$__(filters|functions)__ (has no value type specified|contains generic class) .*/', // types of filters and functions come from their signatures
         '/Cannot call method startTag\(\) on Nette\\\\Utils\\\\Html\|string\./', // nette/forms error https://github.com/nette/forms/issues/308
         '/Cannot call method endTag\(\) on Nette\\\\Utils\\\\Html\|string\./', // nette/forms error https://github.com/nette/forms/issues/308
         '/Variable .* on left side of \?\?= is never defined./',
@@ -74,6 +76,7 @@ final class ErrorBuilder
         '/Value assigned to variable .* is never read/',
         '/is assigned value .* but it already has that value/',
         '/Coalesce operator \?\? is unnecessary/',
+        '/Strict comparison using === between .* and null will always evaluate to false\./', // latte 3.1 adds null check to URL attributes
     ];
 
     /** @var string[] */
@@ -102,7 +105,7 @@ final class ErrorBuilder
         $this->errorTransformers = $errorTransformers;
         $this->lineMapper = $lineMapper;
         if ($strictMode === false) {
-            $this->errorPatternsToIgnore[] = '/Parameter #1 \$destination of method Nette\\\\Application\\\\UI\\\\Component::link\(\) expects string, Latte\\\\Runtime\\\\Html\|string\|false given\./'; // nette/application error https://github.com/nette/application/issues/313 found by https://github.com/efabrica-team/phpstan-latte/issues/398
+            $this->errorPatternsToIgnore[] = '/Parameter #1 \$destination of method Nette\\\\Application\\\\UI\\\\Component::link\(\) expects string, Latte\\\\Runtime\\\\Html\|string given\./'; // nette/application error https://github.com/nette/application/issues/313 found by https://github.com/efabrica-team/phpstan-latte/issues/398
         }
         if ($presenterFactoryFaker->getPresenterFactory() === null) {
             $this->errorPatternsToIgnore[] = '/Cannot load presenter .*/';

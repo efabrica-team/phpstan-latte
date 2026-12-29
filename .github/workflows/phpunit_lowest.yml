@@ -15,8 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         php: [ '8.2', '8.3', '8.4', '8.5' ]
+        latte: [ '3.0', '3.1' ]
 
-    name: PHPunit with lowest dependencies - PHP ${{ matrix.php }}
+    name: PHPunit with lowest dependencies - PHP ${{ matrix.php }}, Latte ${{ matrix.latte }}
 
     steps:
       - name: Checkout code
@@ -30,7 +31,7 @@ jobs:
       - name: Composer update
         env:
           COMPOSER_POLICY_ADVISORIES_BLOCK: ${{ matrix.php < 8.3 && '0' || '1' }}
-        run: composer update --prefer-lowest --no-progress --no-interaction
+        run: composer update --prefer-lowest --no-progress --no-interaction --with "latte/latte:~${{ matrix.latte }}.0"
 
       - name: PHPunit
         run: vendor/bin/phpunit --coverage-text
@@ -39,6 +40,6 @@ jobs:
         uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: compiled-templates-lowest-php${{ matrix.php }}
+          name: compiled-templates-lowest-php${{ matrix.php }}-latte${{ matrix.latte }}
           path: |
             tmp/phpstan-latte

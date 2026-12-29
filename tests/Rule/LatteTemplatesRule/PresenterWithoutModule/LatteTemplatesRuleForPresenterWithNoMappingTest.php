@@ -34,7 +34,7 @@ class LatteTemplatesRuleForPresenterWithNoMappingTest extends LatteTemplatesRule
                 'default.latte',
             ],
             [
-                'Parameter #1 $destination of method Nette\Application\UI\Component::link() expects string, Latte\Runtime\Html|string|false given.',
+                'Parameter #1 $destination of method Nette\Application\UI\Component::link() expects string, Latte\Runtime\Html|string given.',
                 103,
                 'default.latte',
             ],

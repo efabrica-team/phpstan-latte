@@ -115,6 +115,14 @@ parameters:
                 - '#isLatte.*\(\) never returns (true|false) so the return type can be changed to (true|false).#'
             path: src/Compiler/LatteVersion.php
             reportUnmatched: false
+        -
+            messages:
+                - '#^Access to undefined constant Latte\\Feature::(MigrationWarnings|ScopedLoopVariables)\.$#'
+                - '#^Access to constant (MigrationWarnings|ScopedLoopVariables) on an unknown class Latte\\Feature\.$#'
+                - '#^Call to an undefined method Latte\\Engine::setFeature\(\)\.$#'
+                - '#^Parameter \#1 \$feature of method Latte\\Engine::setFeature\(\) expects string, mixed given\.$#'
+            path: src/Compiler/Compiler/Latte3Compiler.php
+            reportUnmatched: false
 
         # is covered by backward compatibility promise
         -

@@ -1,0 +1,18 @@
+<?php
+
+namespace Latte\Essential;
+
+/**
+ * Template filters
+ */
+final class Filters
+{
+    /**
+     * @template T
+     * @param string|iterable<T> $value
+     * @return ($value is string ? string : ($value is array ? array<T> : \Generator<mixed, T>))
+     */
+    public static function slice($value, int $start, ?int $length = null, bool $preserveKeys = false)
+    {
+    }
+}

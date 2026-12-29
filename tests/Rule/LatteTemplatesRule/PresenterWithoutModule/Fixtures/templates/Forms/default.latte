@@ -171,3 +171,10 @@
         {input image}
     {/formContainer}
 {/form}
+
+{form firstForm}
+    {label nonExistingLabel}Label{/label}
+    {foreach ['text', 'textarea'] as $fieldName}
+        <label n:name="$fieldName">Label</label> <input n:name="$fieldName"> {inputError $fieldName}
+    {/foreach}
+{/form}

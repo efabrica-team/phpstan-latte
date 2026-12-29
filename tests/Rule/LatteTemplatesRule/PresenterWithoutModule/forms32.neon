@@ -1,0 +1,3 @@
+parameters:
+    excludePaths:
+        - Fixtures/templates/Forms/scopedForms.latte

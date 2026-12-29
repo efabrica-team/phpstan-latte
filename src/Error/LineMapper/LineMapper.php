@@ -53,7 +53,7 @@ final class LineMapper
 
         $lineMap = new LineMap();
         foreach ($phpLineContents as $i => $phpLineContent) {
-            $pattern = '/\*(.*?)line (?<number>\d+)(.*?)\*/';
+            $pattern = '/\*(.*?)(line|pos) (?<number>\d+)(.*?)\*/';
             preg_match($pattern, $phpLineContent, $matches);
 
             $latteLine = isset($matches['number']) ? (int)$matches['number'] : null;

@@ -9,17 +9,24 @@ use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\F
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Fixtures\VariablesPresenter;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Source\CustomFormRenderer;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Source\SomeControl;
+use Latte\Engine;
+use Nette\Bridges\FormsLatte\Runtime;
+use function method_exists;
 
 final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
 {
     protected static function additionalConfigFiles(): array
     {
-        return [
+        $configFiles = [
             __DIR__ . '/../../../../rules.neon',
             __DIR__ . '/../../../config.neon',
             __DIR__ . '/config.neon',
             __DIR__ . '/mapping.neon',
         ];
+        if (method_exists(Runtime::class, 'item')) { // nette/forms < 3.3
+            $configFiles[] = __DIR__ . '/forms32.neon';
+        }
+        return $configFiles;
     }
 
     public function testVariables(): void
@@ -819,16 +826,45 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 '@layout.latte',
             ],
             [
-                'PHPDoc tag @var with type Nette\Forms\Controls\BaseControl is not subtype of type Nette\Forms\Controls\TextArea.', // Should be removed after issue https://github.com/efabrica-team/phpstan-latte/issues/444 is resolved
-                55,
+                'Form control with name "nonExistingLabel" probably does not exist.',
+                176,
+                'default.latte',
+            ],
+            [
+                'Using nullsafe method call on non-nullable type Nette\Utils\Html. Use -> instead.',
+                176,
                 'default.latte',
             ],
         ];
+        if (method_exists(Runtime::class, 'item')) { // nette/forms < 3.3
+            $expectedErrors[] = [
+                'PHPDoc tag @var with type Nette\Forms\Controls\BaseControl is not subtype of type Nette\Forms\Controls\TextArea.', // Should be removed after issue https://github.com/efabrica-team/phpstan-latte/issues/444 is resolved
+                55,
+                'default.latte',
+            ];
+        } else {
+            $expectedErrors[] = [
+                'Form control with name "nonExistingDetached" probably does not exist.',
+                4,
+                'scopedForms.latte',
+            ];
+            $expectedErrors[] = [
+                'Form control with name "nonExistingScope" probably does not exist.',
+                10,
+                'scopedForms.latte',
+            ];
+            $expectedErrors[] = [
+                'Form control with name "nonExistingScopeForm" probably does not exist.',
+                16,
+                'scopedForms.latte',
+            ];
+        }
         $this->analyse([__DIR__ . '/Fixtures/FormsPresenter.php'], $expectedErrors);
     }
 
     public function testFilters(): void
     {
+        $filterString = Engine::VERSION_ID < 30100 ? 'bool|float|int|string|Stringable|null' : 'string|Stringable|null';
         $expectedErrors = [
             [
                 'Function strlen invoked with 3 parameters, 1 required.',
@@ -933,7 +969,7 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 '@layout.latte',
             ],
             [
-                'Cannot convert array<mixed>|string to HTML string.',
+                Engine::VERSION_ID < 30100 ? 'Cannot convert array<mixed>|string to HTML string.' : 'Cannot convert Generator<mixed, mixed, mixed, mixed>|string to HTML string.',
                 22,
                 'default.latte',
             ],
@@ -943,22 +979,22 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 'translate_new.latte',
             ],
             [
-                'Parameter #1 $s of static method Latte\Essential\Filters::lower() expects bool|float|int|string|Stringable|null, stdClass given.',
+                'Parameter #1 $s of static method Latte\Essential\Filters::lower() expects ' . $filterString . ', stdClass given.',
                 19,
                 'default.latte',
             ],
             [
-                'Parameter #1 $s of static method Latte\Essential\Filters::upper() expects bool|float|int|string|Stringable|null, stdClass given.',
+                'Parameter #1 $s of static method Latte\Essential\Filters::upper() expects ' . $filterString . ', stdClass given.',
                 20,
                 'default.latte',
             ],
             [
-                'Parameter #1 $s of static method Latte\Essential\Filters::capitalize() expects bool|float|int|string|Stringable|null, stdClass given.',
+                'Parameter #1 $s of static method Latte\Essential\Filters::capitalize() expects ' . $filterString . ', stdClass given.',
                 21,
                 'default.latte',
             ],
             [
-                'Parameter #1 $value of static method Latte\Essential\Filters::slice() expects array<mixed>|string, string|null given.',
+                'Parameter #1 $value of static method Latte\Essential\Filters::slice() expects ' . (Engine::VERSION_ID < 30100 ? 'array<mixed>|string' : 'iterable|string') . ', string|null given.',
                 22,
                 'default.latte',
             ],
@@ -968,7 +1004,40 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 'default.latte',
                 'See: https://phpstan.org/blog/solving-phpstan-error-unable-to-resolve-template-type',
             ],
+            [
+                'Cannot convert stdClass to HTML string.',
+                29,
+                'default.latte',
+            ],
+            [
+                'Cannot convert stdClass to CSS string.',
+                30,
+                'default.latte',
+            ],
+            [
+                'Cannot convert stdClass to JS string.',
+                31,
+                'default.latte',
+            ],
+            [
+                'Cannot convert stdClass to HTMLCOMMENT string.',
+                32,
+                'default.latte',
+            ],
         ];
+        if (Engine::VERSION_ID < 30100) {
+            $expectedErrors[] = [
+                'Parameter #1 $value of static method Latte\Essential\Filters::slice() expects array<mixed>|string, ArrayIterator<int, string> given.',
+                27,
+                'default.latte',
+            ];
+            $expectedErrors[] = [
+                'Unable to resolve the template type T in call to static method Latte\Essential\Filters::slice()',
+                27,
+                'default.latte',
+                'See: https://phpstan.org/blog/solving-phpstan-error-unable-to-resolve-template-type',
+            ];
+        }
 
         $this->analyse([__DIR__ . '/Fixtures/FiltersPresenter.php'], $expectedErrors);
     }

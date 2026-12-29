@@ -70,6 +70,7 @@ final class AddVarTypesNodeVisitor extends NodeVisitorAbstract implements Variab
                 new Variable('basePath', new StringType()),
                 new Variable('ʟ_fi', new ObjectType('Latte\Runtime\FilterInfo')),
                 new Variable('ʟ_tag', new ArrayType(new MixedType(), new StringType())),
+                new Variable('ʟ_tags', new ArrayType(new MixedType(), new StringType())),
                 new Variable('ʟ_ifc', new ArrayType(new MixedType(), new MixedType())),
                 new Variable('ʟ_try', new ArrayType(new MixedType(), new MixedType())),
                 new Variable('ʟ_loc', new ArrayType(new MixedType(), new MixedType())),
