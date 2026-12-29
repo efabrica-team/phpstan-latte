@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule;
 
+use Efabrica\PHPStanLatte\Compiler\LatteVersion;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\LatteTemplatesRuleTest;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Fixtures\LinksPresenter;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Fixtures\VariablesPresenter;
@@ -697,6 +698,104 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
         ]);
     }
 
+    public function testNestedForms(): void
+    {
+        if (!method_exists(Runtime::class, 'begin')) {
+            self::markTestSkipped('Outer form is restored since nette/forms 3.3');
+        }
+        $this->analyse([__DIR__ . '/Fixtures/NestedFormsPresenter.php'], [
+            [
+                'Form control with name "missing1" probably does not exist.',
+                7,
+                'default.latte',
+            ],
+            [
+                'Dumped type: Nette\Forms\Controls\TextArea',
+                8,
+                'default.latte',
+            ],
+            [
+                'Form control with name "missing2" probably does not exist.',
+                11,
+                'default.latte',
+            ],
+            [
+                'Dumped type: Nette\Forms\Controls\TextInput',
+                12,
+                'default.latte',
+            ],
+            [
+                'Form control with name "missing3" probably does not exist.',
+                19,
+                'default.latte',
+            ],
+            [
+                'Form with name "missingForm" probably does not exist.',
+                21,
+                'default.latte',
+            ],
+        ]);
+    }
+
+    public function testAttributes(): void
+    {
+        if (!LatteVersion::isAtLeast(3, 1)) {
+            self::markTestSkipped('Types of values in HTML attributes are checked since Latte 3.1');
+        }
+        $this->analyse([__DIR__ . '/Fixtures/AttributesPresenter.php'], [
+            [
+                'Cannot convert bool to value of HTML attribute.',
+                3,
+                'default.latte',
+            ],
+            [
+                'Cannot convert array<int|string, bool|string> to value of HTML attribute.',
+                4,
+                'default.latte',
+            ],
+            [
+                'Cannot convert bool to value of HTML attribute.',
+                5,
+                'default.latte',
+            ],
+            [
+                'Cannot convert DateTimeImmutable to value of HTML attribute.',
+                6,
+                'default.latte',
+            ],
+            [
+                'Cannot convert DateTimeImmutable to value of HTML attribute.',
+                7,
+                'default.latte',
+            ],
+            [
+                'Cannot convert stdClass to value of HTML attribute.',
+                8,
+                'default.latte',
+            ],
+            [
+                'Cannot convert array<int|string, bool|string> to value of HTML attribute.',
+                10,
+                'default.latte',
+            ],
+            [
+                'Cannot convert array<int|string, bool|string> to value of HTML attribute.',
+                12,
+                'default.latte',
+            ],
+            [
+                'Cannot convert array<int|string, bool|string> to value of HTML attribute.',
+                13,
+                'default.latte',
+            ],
+            [
+                'Strict comparison using === between string and null will always evaluate to false.',
+                14,
+                'default.latte',
+            ],
+        ]);
+    }
+
     public function testForms(): void
     {
         $expectedErrors = [
@@ -851,6 +950,11 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
             $expectedErrors[] = [
                 'Form control with name "nonExistingScope" probably does not exist.',
                 10,
+                'scopedForms.latte',
+            ];
+            $expectedErrors[] = [
+                'Form control with name "nonExistingAfterScope" probably does not exist.',
+                12,
                 'scopedForms.latte',
             ];
             $expectedErrors[] = [

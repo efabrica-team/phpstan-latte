@@ -1,0 +1,31 @@
+{layout none}
+{form outerForm}
+    {input $form['outer']}
+    {input $form['container']['inside']}
+    {form innerForm}
+        {input inner}
+        {input missing1}
+        {php \PHPStan\dumpType($form['common'])}
+    {/form}
+    {input outer}
+    {input missing2}
+    {php \PHPStan\dumpType($form['common'])}
+
+    {form scope container}{input inside}{/form}
+    {form scope $form['container']}{input inside}{/form}
+    {foreach [$form['container']] as $container}
+        {form scope $container}{input unknown}{/form}
+    {/foreach}
+    {input missing3}
+{/form}
+{form missingForm}
+    {form innerForm}{input inner}{/form}
+{/form}
+{var $dynamicForm = $presenter['outerForm']}
+{form $dynamicForm}
+    {foreach ['innerForm'] as $dynamicForm}{form $dynamicForm}{/form}{/foreach}
+    {$form->getAction()}
+    {var $dynamicForm = 5}
+    {form innerForm}{/form}
+    {$form->getAction()}
+{/form}

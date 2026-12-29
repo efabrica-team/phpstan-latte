@@ -8,6 +8,7 @@ use Stringable;
 
 /**
  * @phpstan-type FilterString string|int|float|bool|null|Stringable|NetteHtmlStringable|LatteRuntimeHtmlStringable
+ * @phpstan-type AttributeValue string|int|float|null|Stringable|NetteHtmlStringable|LatteRuntimeHtmlStringable
  */
 final class HtmlHelpers
 {
@@ -29,6 +30,62 @@ final class HtmlHelpers
      * @param FilterString $s
      */
     public static function escapeComment($s): string
+    {
+    }
+
+    /**
+     * @param AttributeValue $value
+     */
+    public static function formatAttribute(string $namePart, $value, bool $migrationWarnings = false): string
+    {
+    }
+
+    /**
+     * @param AttributeValue $value
+     */
+    public static function formatSrcdocAttribute(string $namePart, $value, bool $migrationWarnings = false): string
+    {
+    }
+
+    /**
+     * @param AttributeValue|bool $value
+     */
+    public static function formatTristateAttribute(string $namePart, $value, bool $migrationWarnings = false): string
+    {
+    }
+
+    /**
+     * @param AttributeValue|bool $value
+     */
+    public static function formatValuedBoolAttribute(string $namePart, $value): string
+    {
+    }
+
+    /**
+     * @param AttributeValue|array<mixed> $value
+     */
+    public static function formatListAttribute(string $namePart, $value): string
+    {
+    }
+
+    /**
+     * @param AttributeValue|array<mixed> $value
+     */
+    public static function formatStyleAttribute(string $namePart, $value): string
+    {
+    }
+
+    /**
+     * @param AttributeValue|bool|array<mixed>|\stdClass $value
+     */
+    public static function formatDataAttribute(string $namePart, $value, bool $migrationWarnings = false): string
+    {
+    }
+
+    /**
+     * @param AttributeValue|bool|array<mixed> $value
+     */
+    public static function formatAriaAttribute(string $namePart, $value, bool $migrationWarnings = false): string
     {
     }
 }

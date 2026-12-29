@@ -45,6 +45,7 @@ final class ErrorBuilder
         '/Cannot call method (.*?) on Latte\\\\Essential\\\\CachingIterator\|null\./', // inner foreach cause that phpstan thinks there is null in CachingIterator
         '/Parameter #3 \$s of static method Latte\\\\Runtime\\\\Filters::convertTo\(\) expects string, mixed given\./', // latte 3 internal error
         '/Parameter #3 \$s of static method Latte\\\\Runtime\\\\Helpers::convertTo\(\) expects .*, mixed given\./', // latte 3.1 internal error
+        '/Parameter #1 \$value of class Latte\\\\Runtime\\\\Html constructor expects .*, mixed given\./', // latte 3.1 creates Html from output of filters in {capture}
         '/Cannot call method addAttributes\(\) on Nette\\\\Utils\\\\Html\|string\./', // we will not test latte compiler itself
         '/Cannot call method addAttributes\(\) on Nette\\\\Utils\\\\Html\|null\./', // we will not test latte compiler itself
         '/Instantiated class MissingBlockParameter not found\./', # missing block parameter palceholder
@@ -76,7 +77,6 @@ final class ErrorBuilder
         '/Value assigned to variable .* is never read/',
         '/is assigned value .* but it already has that value/',
         '/Coalesce operator \?\? is unnecessary/',
-        '/Strict comparison using === between .* and null will always evaluate to false\./', // latte 3.1 adds null check to URL attributes
     ];
 
     /** @var string[] */

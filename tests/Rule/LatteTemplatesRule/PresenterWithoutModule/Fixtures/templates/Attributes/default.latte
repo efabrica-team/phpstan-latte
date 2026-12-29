@@ -1,0 +1,15 @@
+{layout none}
+<p title={$string} title={$nullableString} title={$int} title={$html} title={$mixed}></p>
+<p title={$bool}></p>
+<p title={$array}></p>
+<p class={$array} class={$string} class={$bool}></p>
+<p style={$array} style={$nullableString} style={$date}></p>
+<p data-value={$array} data-value={$bool} data-value={$object} data-value={$nullableString} data-value={$date}></p>
+<p aria-hidden={$bool} aria-describedby={$array} aria-label={$object}></p>
+<input disabled={$array} contenteditable={$bool} hidden={$bool}>
+<input contenteditable={$array}>
+<a href={$string} href="{$nullableString}"></a>
+<a href={$array}></a>
+<iframe srcdoc={$string} srcdoc={$array}></iframe>
+{if $string === null}always false{/if}
+{capture $captured|upper}a{/capture}{$captured}
