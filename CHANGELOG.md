@@ -3,6 +3,7 @@
 ## [unreleased]
 
 ### Added
+- Feature flag `analyseTemplatesWithTemplateType` - analyses all templates with `{templateType}` independently of the place where they are rendered
 - Latte 3.1 support
 
 ### Fixed

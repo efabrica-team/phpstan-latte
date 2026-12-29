@@ -25,6 +25,7 @@ Built-in resolvers are:
 - [`NetteApplicationUIControl`](../src/LatteTemplateResolver/Nette/NetteApplicationUIControl.php) - resolves templates in context of Control render* methods
 - [`NetteApplicationUIPresenter`](../src/LatteTemplateResolver/Nette/NetteApplicationUIPresenter.php) - resolves templates in context of Presenter actions (based on action/render methods)
 - [`NetteApplicationUIPresenterStandalone`](../src/LatteTemplateResolver/Nette/NetteApplicationUIPresenterStandalone.php) - resolves templates in context of Presenter standalone templates (without action/render methods)
+- [`TemplateTypeTemplateResolver`](../src/LatteTemplateResolver/TemplateTypeTemplateResolver.php) - resolves all templates with `{templateType}` (must be enabled by [feature flag](features.md#analysetemplateswithtemplatetype))
 
 You can create your own template resolver and register it in `phpstan.neon`:
 

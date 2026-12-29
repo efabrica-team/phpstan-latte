@@ -1,0 +1,9 @@
+{* {templateType Some\Commented}
+*}
+{templateType Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\TemplateType\Source\MailParameters}
+<a href="{$url}">{$url|upper}</a>
+{\PHPStan\dumpType($locale)}
+{\PHPStan\dumpType($name)}
+{foreach $numbers as $number}{\PHPStan\dumpType($number)}{/foreach}
+{$static}{$protected}
+{$undefined}

@@ -11,6 +11,7 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable as VariableExpr;
 use PHPStan\Analyser\Scope;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\ThisType;
 use PHPStan\Type\Type;
@@ -45,12 +46,19 @@ final class LatteContextHelper
     }
 
     /**
-     * @return Variable[]
+     * @return Variable[] public properties of template type class
      */
-    public static function variablesFromTemplateType(string $class): array
+    public static function variablesFromTemplateType(ClassReflection $classReflection): array
     {
-        $classType = (new ObjectType($class))->toArray();
-        return self::variablesFromType($classType);
+        $variables = [];
+        foreach ($classReflection->getNativeReflection()->getProperties() as $property) {
+            if (!$property->isPublic() || $property->isStatic()) {
+                continue;
+            }
+            $variableName = $property->getName();
+            $variables[$variableName] = new Variable($variableName, $classReflection->getNativeProperty($variableName)->getReadableType());
+        }
+        return $variables;
     }
 
     /**

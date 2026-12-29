@@ -1,0 +1,6 @@
+services:
+    latteTemplateTypeTemplateResolver!:
+        class: Efabrica\PHPStanLatte\LatteTemplateResolver\TemplateTypeTemplateResolver
+        arguments:
+            analysedTemplatesRegistry: Efabrica\PHPStanLatte\Analyser\AnalysedTemplatesRegistry(@fileExcluderAnalyse, [%rootDir%/../../../tests/Rule/LatteTemplatesRule/TemplateType/Fixtures], false)
+            featureAnalyseTemplatesWithTemplateType: true
