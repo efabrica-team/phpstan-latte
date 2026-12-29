@@ -544,9 +544,6 @@ final class LatteTemplatesRuleForSimpleControlTest extends LatteTemplatesRuleTes
         ]);
     }
 
-    /**
-     * @requires PHP >= 8.1
-     */
     public function testEnums(): void
     {
         $this->analyse([__DIR__ . '/Fixtures/Enums/SomeControl.php', __DIR__ . '/Source/EnumSomething.php'], [
