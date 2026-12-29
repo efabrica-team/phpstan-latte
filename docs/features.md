@@ -61,7 +61,7 @@ parameters:
 - type: boolean
 - default: false
 
-This feature flag turns on analysis of all templates in analysed paths which contain `{templateType}`. Public properties of the given class are used as template variables.
+This feature flag turns on analysis of templates in analysed paths which contain `{templateType}` and were neither found by any [template resolver](extension.md#template-resolvers) nor included in another analysed template. Public properties of the given class are used as template variables.
 
 It is useful for templates rendered outside of presenters and controls, for example e-mails or reports rendered by services using `Nette\Bridges\ApplicationLatte\TemplateFactory`:
 
@@ -81,7 +81,9 @@ final class PasswordRecoveryParameters
 
 Parameters passed to the template by the PHP code are not compared with the class.
 
-**Templates of presenters and controls with `{templateType}` are analysed twice.** The additional analysis has no presenter or control, so components, forms and variables like `$flashes` used in them are reported as not existing. Turn the flag on only if `{templateType}` is used mainly in templates rendered outside of presenters and controls.
+Templates of presenters and controls are not affected, they are still analysed only in the context of their presenter or control. If the path of such a template cannot be resolved, it is analysed as a template without presenter or control, so components and forms used in it are reported as not existing.
+
+Layouts used by templates of presenters and controls are skipped by this feature. Layouts of presenters can be analysed by [`analyseLayoutFiles`](#analyselayoutfiles).
 
 PHPStan runs this analysis only if at least one collector (of this or any other extension) collected some data in analysed PHP files. It is not run in a project without presenters and controls if no other collector is active.
 

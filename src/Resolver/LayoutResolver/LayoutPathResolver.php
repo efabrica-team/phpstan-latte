@@ -34,6 +34,14 @@ final class LayoutPathResolver
             return null;
         }
 
+        return $this->find($templatePath);
+    }
+
+    /**
+     * Finds layout independently of feature flag analyseLayoutFiles
+     */
+    public function find(?string $templatePath, bool $findAutomaticLayout = true): ?string
+    {
         if ($templatePath === null || !is_file($templatePath) || $this->analysedTemplatesRegistry->isExcludedFromAnalysing($templatePath)) {
             return null;
         }
@@ -49,6 +57,10 @@ final class LayoutPathResolver
                 return null;
             }
             return dirname($templatePath) . DIRECTORY_SEPARATOR . $layoutName;
+        }
+
+        if (!$findAutomaticLayout) {
+            return null;
         }
 
         $layoutFilePath = realpath(dirname($templatePath) . DIRECTORY_SEPARATOR . '@layout.latte') ?: null;

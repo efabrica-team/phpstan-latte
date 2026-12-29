@@ -10,6 +10,9 @@ class LayoutParameters
 
     protected string $protected = 'protected';
 
+    /** @phpstan-var array{id: int, name?: string} */
+    public array $user = ['id' => 1];
+
     public function __construct(public readonly string $locale)
     {
     }

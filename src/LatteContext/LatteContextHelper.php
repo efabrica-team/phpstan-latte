@@ -11,13 +11,14 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable as VariableExpr;
 use PHPStan\Analyser\Scope;
-use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\ThisType;
 use PHPStan\Type\Type;
+use PHPStan\Type\TypeCombinator;
 use PHPStan\Type\UnionType;
 use function in_array;
 use function is_array;
+use function strpos;
 
 final class LatteContextHelper
 {
@@ -26,11 +27,25 @@ final class LatteContextHelper
      */
     public static function variablesFromType(Type $type): array
     {
-        $type = $type->toArray();
+        $type = TypeCombinator::removeNull($type);
+
+        // toArray() returns constant array only for final classes, because child classes can have more properties
+        $propertyTypes = [];
+        foreach ($type->getObjectClassReflections() as $classReflection) {
+            foreach ($classReflection->getNativeReflection()->getProperties() as $property) {
+                if (!$property->isPublic() || $property->isStatic()) {
+                    continue;
+                }
+                $propertyTypes[$property->getName()][] = $classReflection->getNativeProperty($property->getName())->getReadableType();
+            }
+        }
 
         $variables = [];
+        foreach ($propertyTypes as $variableName => $types) {
+            $variables[$variableName] = new Variable($variableName, TypeCombinator::union(...$types), !$type->hasProperty($variableName)->yes());
+        }
 
-        foreach ($type->getConstantArrays() as $constantArrayType) {
+        foreach ($type->toArray()->getConstantArrays() as $constantArrayType) {
             $keyTypes = $constantArrayType->getKeyTypes();
             $valueTypes = $constantArrayType->getValueTypes();
             $optionalKeys = $constantArrayType->getOptionalKeys();
@@ -38,6 +53,9 @@ final class LatteContextHelper
                 $constantStringTypes = $arrayKeyType->getConstantStrings();
                 foreach ($constantStringTypes as $constantStringType) {
                     $variableName = $constantStringType->getValue();
+                    if (isset($propertyTypes[$variableName]) || strpos($variableName, "\0") === 0) {
+                        continue; // property of object converted to array
+                    }
                     $variables[$variableName] = new Variable($variableName, $valueTypes[$k], in_array($k, $optionalKeys, true));
                 }
             }
@@ -46,19 +64,11 @@ final class LatteContextHelper
     }
 
     /**
-     * @return Variable[] public properties of template type class
+     * @return Variable[]
      */
-    public static function variablesFromTemplateType(ClassReflection $classReflection): array
+    public static function variablesFromTemplateType(string $class): array
     {
-        $variables = [];
-        foreach ($classReflection->getNativeReflection()->getProperties() as $property) {
-            if (!$property->isPublic() || $property->isStatic()) {
-                continue;
-            }
-            $variableName = $property->getName();
-            $variables[$variableName] = new Variable($variableName, $classReflection->getNativeProperty($variableName)->getReadableType());
-        }
-        return $variables;
+        return self::variablesFromType(new ObjectType($class));
     }
 
     /**

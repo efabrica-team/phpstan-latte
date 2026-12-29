@@ -101,7 +101,7 @@ services:
             extensions: %latte.extensions%
 
     - Efabrica\PHPStanLatte\Analyser\FileAnalyserFactory
-    - Efabrica\PHPStanLatte\Analyser\AnalysedTemplatesRegistry(@fileExcluderAnalyse, %analysedPaths%, %latte.reportUnanalysedTemplates%)
+    latteAnalysedTemplatesRegistry: Efabrica\PHPStanLatte\Analyser\AnalysedTemplatesRegistry(@fileExcluderAnalyse, %analysedPaths%, %latte.reportUnanalysedTemplates%)
 
     -
         factory: Efabrica\PHPStanLatte\Temp\TempDirResolver
@@ -127,15 +127,12 @@ services:
             parser: @latteCurrentPhpVersionRichParser
             debugMode: %latte.debugMode%
 
+    - Efabrica\PHPStanLatte\Template\TemplateTypeTemplateFactory
+
     # Latte template resolvers
     - Efabrica\PHPStanLatte\LatteTemplateResolver\Nette\NetteApplicationUIPresenter
     - Efabrica\PHPStanLatte\LatteTemplateResolver\Nette\NetteApplicationUIPresenterStandalone
     - Efabrica\PHPStanLatte\LatteTemplateResolver\Nette\NetteApplicationUIControl
-
-    latteTemplateTypeTemplateResolver:
-        class: Efabrica\PHPStanLatte\LatteTemplateResolver\TemplateTypeTemplateResolver
-        arguments:
-            featureAnalyseTemplatesWithTemplateType: %latte.features.analyseTemplatesWithTemplateType%
 
     # Type resolvers
     - Efabrica\PHPStanLatte\Resolver\TypeResolver\TypeResolver

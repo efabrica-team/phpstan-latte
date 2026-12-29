@@ -7,3 +7,5 @@
 {foreach $numbers as $number}{\PHPStan\dumpType($number)}{/foreach}
 {$static}{$protected}
 {$undefined}
+{\PHPStan\dumpType($user)}
+{include 'includedInMail.latte', fromInclude: 'mail'}
