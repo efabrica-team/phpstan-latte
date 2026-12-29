@@ -54,9 +54,12 @@ use PHPStan\ShouldNotHappenException;
 use PHPStan\Type\Constant\ConstantStringType;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\VerbosityLevel;
+use function array_pop;
 use function array_reverse;
+use function count;
 use function end;
 use function explode;
+use function is_string;
 use function spl_object_hash;
 use function str_replace;
 
@@ -72,10 +75,19 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
 
     private const GROUP_TYPE = '\Nette\Forms\ControlGroup';
 
+    private const OUTER_FORM_VARIABLE_ATTRIBUTE = 'outerFormVariable';
+
     private NameResolver $nameResolver;
 
     /** @var array<array{node: string, control: string}> */
     private array $errorControlNodes = [];
+
+    /**
+     * Forms opened by nette/forms 3.3 and newer, state of the outer form is restored when the form is closed
+     *
+     * @var array<array{outerForm: ?Form, outerFormVariable: ?string}>
+     */
+    private array $openedForms = [];
 
     public function __construct(NameResolver $nameResolver)
     {
@@ -132,6 +144,20 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
      */
     public function leaveNode(Node $node)
     {
+        /**
+         * Saves the outer form before nested form is opened:
+         * <code>
+         * $ʟ_form2 = $form;
+         * $form = $this->global->uiControl['foobar'];
+         * </code>
+         */
+        if ($node instanceof Expression) {
+            $outerFormVariable = $node->expr->getAttribute(self::OUTER_FORM_VARIABLE_ATTRIBUTE);
+            if (is_string($outerFormVariable)) {
+                return [new Expression(new Assign(new Variable($outerFormVariable), new Variable('form'))), $node];
+            }
+        }
+
         foreach ($this->errorControlNodes as $errorControlNode) {
             if ($errorControlNode['node'] === spl_object_hash($node)) {
                 $error = new Error('Form control with name "' . $errorControlNode['control'] . '" probably does not exist.');
@@ -284,8 +310,7 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
     private function replaceForms33Code(Node $node): ?Node
     {
         if ($node instanceof Coalesce && $node->left instanceof MethodCall && $this->isFormsRuntime($node->left->var) && $this->nameResolver->resolve($node->left) === 'end') {
-            $this->actualForm = null;
-            return new Variable('form');
+            return $this->closeForm();
         }
 
         if (!$node instanceof MethodCall || !$this->isFormsRuntime($node->var)) {
@@ -298,6 +323,7 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
                 if (!$formAssign instanceof Assign || $this->nameResolver->resolve($formAssign->var) !== 'form') {
                     return $formAssign;
                 }
+                $this->openedForms[] = ['outerForm' => $this->actualForm, 'outerFormVariable' => null];
                 // {form scope foobar} is container of opened form, or form when no form is opened
                 $scope = $formAssign->expr instanceof Ternary ? $formAssign->expr->else : null;
                 if ($scope instanceof Ternary && $scope->if instanceof MethodCall && $scope->else instanceof ArrayDimFetch) {
@@ -306,15 +332,28 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
                         return $formAssign;
                     }
                     $name = $nameAssign->expr;
-                    if ($this->actualForm !== null || !$name instanceof String_ || !isset($this->formClassNames[$name->value])) {
+                    if (count($this->openedForms) > 1 && !$name instanceof String_ && !$this->isFormFetch($name)) {
+                        // controls of unknown container cannot be checked
+                        $this->actualForm = null;
                         $scope->if->args[0] = new Arg($name);
-                        return new Assign(new Variable($this->actualForm !== null ? 'formContainer' : 'form'), $scope->if);
+                        return new Assign(new Variable('formContainer'), $scope->if);
+                    }
+                    if (count($this->openedForms) > 1 || !$name instanceof String_ || !isset($this->formClassNames[$name->value])) {
+                        $scope->if->args[0] = new Arg($name);
+                        return new Assign(new Variable(count($this->openedForms) > 1 ? 'formContainer' : 'form'), $scope->if);
                     }
                     $scope->else->dim = $name;
                     $formAssign->expr = $scope->else;
                 }
                 $this->actualForm = null;
-                return $this->enterNode($formAssign) ?? $formAssign;
+                $newFormAssign = $this->enterNode($formAssign) ?? $formAssign;
+                $depth = count($this->openedForms);
+                if ($depth > 1) {
+                    // see leaveNode, where the outer form is saved
+                    $this->openedForms[$depth - 1]['outerFormVariable'] = 'ʟ_form' . $depth;
+                    $newFormAssign->setAttribute(self::OUTER_FORM_VARIABLE_ATTRIBUTE, 'ʟ_form' . $depth);
+                }
+                return $newFormAssign;
             case 'get':
                 return $this->createFormControlFetch($node);
             case 'getControlElement':
@@ -338,6 +377,11 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
         }
         $itemArgument = $node->getArgs()[0] ?? null;
         $itemArgumentValue = $itemArgument ? $itemArgument->value : null;
+
+        if ($itemArgumentValue !== null && $this->isFormFetch($itemArgumentValue)) {
+            // {input $form['foobar']} uses the control directly
+            return $itemArgumentValue;
+        }
 
         $formControl = null;
         if ($itemArgumentValue instanceof String_ || $itemArgumentValue instanceof LNumber) {
@@ -365,6 +409,32 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
             $itemArgumentValue,
             $attributes
         );
+    }
+
+    /**
+     * Restores the form in which the closed form was opened
+     */
+    private function closeForm(): Expr
+    {
+        $closedForm = array_pop($this->openedForms);
+        $this->actualForm = $closedForm['outerForm'] ?? null;
+        return new Variable($closedForm['outerFormVariable'] ?? 'form');
+    }
+
+    /**
+     * Looks for `$form['foobar']` and `$form['foo']['bar']`
+     *
+     * @phpstan-assert-if-true ArrayDimFetch $expr
+     */
+    private function isFormFetch(Expr $expr): bool
+    {
+        if (!$expr instanceof ArrayDimFetch) {
+            return false;
+        }
+        while ($expr instanceof ArrayDimFetch) {
+            $expr = $expr->var;
+        }
+        return $expr instanceof Variable && $this->nameResolver->resolve($expr) === 'form';
     }
 
     private function isFormControlCall(Expr $expr): bool

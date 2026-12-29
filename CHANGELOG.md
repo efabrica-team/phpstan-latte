@@ -4,9 +4,11 @@
 
 ### Added
 - Latte 3.1 support
+- Check types of values in HTML attributes (Latte 3.1 only)
 
 ### Fixed
 - Fixed analysis of layout templates
+- Fixed false positive errors for `{input $form['name']}`
 
 ### Removed
 - Drop support for PHP older than 8.2 (**BC break**)
