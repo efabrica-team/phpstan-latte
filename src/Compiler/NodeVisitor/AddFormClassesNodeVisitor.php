@@ -25,12 +25,15 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\ArrayItem;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\BinaryOp\Coalesce;
+use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -82,15 +85,11 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
     public function enterNode(Node $node): ?Node
     {
         if ($node instanceof Assign) {
-            if (!$node->expr instanceof Assign) {
+            // nette/forms < 3.3 assigns form also to $this->global->formsStack[]
+            $dimFetch = $node->expr instanceof Assign ? $node->expr->expr : $node->expr;
+            if (!$dimFetch instanceof ArrayDimFetch) {
                 return null;
             }
-            $assign = $node->expr;
-
-            if (!$assign->expr instanceof ArrayDimFetch) {
-                return null;
-            }
-            $dimFetch = $assign->expr;
 
             if (!$this->isUiControl($dimFetch->var)) {
                 return null;
@@ -123,65 +122,9 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
             return new Assign(new Variable('form'), new StaticCall(new Name(FormHelper::class), 'getForm', [
                 new Arg(new ClassConstFetch(new Name($formClassName), 'class')),
             ]));
-        } elseif ($node instanceof StaticCall) {
-            if ($this->nameResolver->resolve($node->class) === 'Nette\Bridges\FormsLatte\Runtime') {
-                if ($this->nameResolver->resolve($node->name) === 'renderFormEnd') {
-                    $node->args[0] = new Arg(new Variable('form'));
-                    $this->actualForm = null;
-                    return $node;
-                }
-
-                /**
-                 * Replace:
-                 * <code>
-                 * \Nette\Bridges\FormsLatte\Runtime::item('foobar')
-                 * </code>
-                 *
-                 * With:
-                 * <code>
-                 * $form['foobar']
-                 * <code>
-                 *
-                 * if foobar exists in actual form
-                 */
-                if ($this->nameResolver->resolve($node->name) === 'item') {
-                    if ($this->actualForm === null) {
-                        return null;
-                    }
-                    $itemArgument = $node->getArgs()[0] ?? null;
-                    $itemArgumentValue = $itemArgument ? $itemArgument->value : null;
-
-                    $formControl = null;
-                    if ($itemArgumentValue instanceof String_ || $itemArgumentValue instanceof LNumber) {
-                        $controlName = (string)$itemArgumentValue->value;
-                        // TODO remove when container are supported
-                        $controlNameParts = explode('-', $controlName);
-                        $controlName = end($controlNameParts);
-                        $formControl = $this->actualForm->getControl($controlName);
-                        if ($formControl === null) {
-                            $this->errorControlNodes[] = [
-                                'node' => $this->findParentStmt($node),
-                                'control' => $controlName,
-                            ];
-                            return null;
-                        }
-                    } elseif ($itemArgumentValue instanceof Variable) {
-                        return null;
-                    }
-                    $attributes = $node->getAttributes();
-                    if ($formControl !== null) {
-                        $attributes['formControl'] = $formControl;
-                    }
-                    return new ArrayDimFetch(
-                        new Variable('form'),
-                        $itemArgumentValue,
-                        $attributes
-                    );
-                }
-            }
         }
 
-        return null;
+        return $this->replaceForms32Code($node) ?? $this->replaceForms33Code($node);
     }
 
     /**
@@ -217,12 +160,12 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
             $methodCallExpr = $node->exprs[0];
             $methodCallVar = $methodCallExpr->var;
             $methodCalls = [$methodCallExpr];
-            while ($methodCallVar instanceof MethodCall) {
+            while ($methodCallVar instanceof MethodCall && !$this->isFormControlCall($methodCallVar)) {
                 $methodCalls[] = $methodCallVar;
                 $methodCallVar = $methodCallVar->var;
             }
 
-            if ($methodCallVar instanceof StaticCall && $this->nameResolver->resolve($methodCallVar->class) === 'Nette\Bridges\FormsLatte\Runtime' && $this->nameResolver->resolve($methodCallVar->name) === 'item') {
+            if ($this->isFormControlCall($methodCallVar)) {
                 $newMethodCallVar = new Variable($varName);
                 $newMethodCall = null;
                 foreach (array_reverse($methodCalls) as $methodCall) {
@@ -259,12 +202,12 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
             $methodCallExpr = $node->exprs[0]->expr;
             $methodCallVar = $methodCallExpr->var;
             $methodCalls[] = $methodCallExpr;
-            while ($methodCallVar instanceof MethodCall) {
+            while ($methodCallVar instanceof MethodCall && !$this->isFormControlCall($methodCallVar)) {
                 $methodCalls[] = $methodCallVar;
                 $methodCallVar = $methodCallVar->var;
             }
 
-            if ($methodCallVar instanceof StaticCall && $this->nameResolver->resolve($methodCallVar->class) === 'Nette\Bridges\FormsLatte\Runtime' && $this->nameResolver->resolve($methodCallVar->name) === 'item') {
+            if ($this->isFormControlCall($methodCallVar)) {
                 $newMethodCallVar = new Variable($varName);
                 $newMethodCall = null;
                 foreach (array_reverse($methodCalls) as $methodCall) {
@@ -278,17 +221,37 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
             }
         }
 
-        /**
-         * Replace:
-         * <code>
-         * end($this->global->formsStack)
-         * </code>
-         *
-         * With
-         * <code>
-         * $form
-         * </code>
-         */
+        return null;
+    }
+
+    /**
+     * Only for nette/forms 3.2 and older, can be removed when these versions are not supported
+     *
+     * Replace:
+     * <code>
+     * \Nette\Bridges\FormsLatte\Runtime::item('foobar', $this->global)
+     * end($this->global->formsStack)
+     * </code>
+     *
+     * With:
+     * <code>
+     * $form['foobar']
+     * $form
+     * </code>
+     */
+    private function replaceForms32Code(Node $node): ?Node
+    {
+        if ($node instanceof StaticCall && $this->nameResolver->resolve($node->class) === 'Nette\Bridges\FormsLatte\Runtime') {
+            if ($this->nameResolver->resolve($node->name) === 'renderFormEnd') {
+                $node->args[0] = new Arg(new Variable('form'));
+                $this->actualForm = null;
+                return $node;
+            }
+            if ($this->nameResolver->resolve($node->name) === 'item') {
+                return $this->createFormControlFetch($node);
+            }
+        }
+
         if ($node instanceof FuncCall && $this->nameResolver->resolve($node) === 'end') {
             $arg = $node->getArgs()[0] ?? null;
             if ($arg instanceof Arg && $this->isFormsStack($arg->value)) {
@@ -297,6 +260,131 @@ final class AddFormClassesNodeVisitor extends NodeVisitorAbstract implements For
         }
 
         return null;
+    }
+
+    /**
+     * For nette/forms 3.3 and newer
+     *
+     * Replace:
+     * <code>
+     * $this->global->forms->begin($form = $this->global->uiControl['foobar'], global: $this->global)
+     * $this->global->forms->get('foobar')
+     * $this->global->forms->getControlElement('foobar')
+     * $this->global->forms->end() ?? $form
+     * </code>
+     *
+     * With:
+     * <code>
+     * $form = $this->global->uiControl['foobar']
+     * $form['foobar']
+     * $this->global->forms->get('foobar')->getControl()
+     * $form
+     * </code>
+     */
+    private function replaceForms33Code(Node $node): ?Node
+    {
+        if ($node instanceof Coalesce && $node->left instanceof MethodCall && $this->isFormsRuntime($node->left->var) && $this->nameResolver->resolve($node->left) === 'end') {
+            $this->actualForm = null;
+            return new Variable('form');
+        }
+
+        if (!$node instanceof MethodCall || !$this->isFormsRuntime($node->var)) {
+            return null;
+        }
+
+        switch ($this->nameResolver->resolve($node)) {
+            case 'begin':
+                $formAssign = $node->getArgs()[0]->value;
+                if (!$formAssign instanceof Assign || $this->nameResolver->resolve($formAssign->var) !== 'form') {
+                    return $formAssign;
+                }
+                // {form scope foobar} is container of opened form, or form when no form is opened
+                $scope = $formAssign->expr instanceof Ternary ? $formAssign->expr->else : null;
+                if ($scope instanceof Ternary && $scope->if instanceof MethodCall && $scope->else instanceof ArrayDimFetch) {
+                    $nameAssign = $formAssign->expr->cond instanceof FuncCall ? $formAssign->expr->cond->getArgs()[0]->value : null;
+                    if (!$nameAssign instanceof Assign) {
+                        return $formAssign;
+                    }
+                    $name = $nameAssign->expr;
+                    if ($this->actualForm !== null || !$name instanceof String_ || !isset($this->formClassNames[$name->value])) {
+                        $scope->if->args[0] = new Arg($name);
+                        return new Assign(new Variable($this->actualForm !== null ? 'formContainer' : 'form'), $scope->if);
+                    }
+                    $scope->else->dim = $name;
+                    $formAssign->expr = $scope->else;
+                }
+                $this->actualForm = null;
+                return $this->enterNode($formAssign) ?? $formAssign;
+            case 'get':
+                return $this->createFormControlFetch($node);
+            case 'getControlElement':
+                return new MethodCall(new MethodCall($node->var, 'get', $node->args, $node->getAttributes()), 'getControl', [], $node->getAttributes());
+            case 'getLabelElement':
+                return new MethodCall(new MethodCall($node->var, 'get', $node->args, $node->getAttributes()), 'getLabel', [], $node->getAttributes());
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Creates `$form['foobar']` if foobar exists in actual form
+     *
+     * @param StaticCall|MethodCall $node
+     */
+    private function createFormControlFetch(CallLike $node): ?ArrayDimFetch
+    {
+        if ($this->actualForm === null) {
+            return null;
+        }
+        $itemArgument = $node->getArgs()[0] ?? null;
+        $itemArgumentValue = $itemArgument ? $itemArgument->value : null;
+
+        $formControl = null;
+        if ($itemArgumentValue instanceof String_ || $itemArgumentValue instanceof LNumber) {
+            $controlName = (string)$itemArgumentValue->value;
+            // TODO remove when container are supported
+            $controlNameParts = explode('-', $controlName);
+            $controlName = end($controlNameParts);
+            $formControl = $this->actualForm->getControl($controlName);
+            if ($formControl === null) {
+                $this->errorControlNodes[] = [
+                    'node' => $this->findParentStmt($node),
+                    'control' => $controlName,
+                ];
+                return null;
+            }
+        } elseif ($itemArgumentValue instanceof Variable) {
+            return null;
+        }
+        $attributes = $node->getAttributes();
+        if ($formControl !== null) {
+            $attributes['formControl'] = $formControl;
+        }
+        return new ArrayDimFetch(
+            new Variable('form'),
+            $itemArgumentValue,
+            $attributes
+        );
+    }
+
+    private function isFormControlCall(Expr $expr): bool
+    {
+        // nette/forms < 3.3
+        if ($expr instanceof StaticCall) {
+            return $this->nameResolver->resolve($expr->class) === 'Nette\Bridges\FormsLatte\Runtime' && $this->nameResolver->resolve($expr->name) === 'item';
+        }
+        return $expr instanceof MethodCall && $this->isFormsRuntime($expr->var) && $this->nameResolver->resolve($expr) === 'get';
+    }
+
+    /**
+     * Looks for `$this->global->forms`
+     */
+    private function isFormsRuntime(Expr $expr): bool
+    {
+        return $expr instanceof PropertyFetch
+            && $this->nameResolver->resolve($expr) === 'forms'
+            && $expr->var instanceof PropertyFetch
+            && $this->nameResolver->resolve($expr->var) === 'global';
     }
 
     private function findParentStmt(Node $node): string

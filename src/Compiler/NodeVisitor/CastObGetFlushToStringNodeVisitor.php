@@ -9,9 +9,10 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\Cast\String_;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\NodeVisitorAbstract;
+use function in_array;
 
 /**
- * adds cast to ob_get_flush() because it can return false and rtrim doesn't accept false, only string
+ * adds cast to ob_get_flush() and ob_get_clean() because they can return false and rtrim, \Latte\Runtime\Html and filters don't accept false, only string
  *
  * change output from:
  * <code>
@@ -38,7 +39,7 @@ final class CastObGetFlushToStringNodeVisitor extends NodeVisitorAbstract
             return null;
         }
 
-        if ($this->nameResolver->resolve($node) !== 'ob_get_flush') {
+        if (!in_array($this->nameResolver->resolve($node), ['ob_get_flush', 'ob_get_clean'], true)) {
             return null;
         }
 

@@ -2,10 +2,10 @@ parameters:
     fileExtensions: # adding latte to file extensions list to report unmatched errors also in latte
         - latte
     stubFiles:
-        - stubs/Latte/Essential/Filters.stub
         - stubs/Latte/Runtime/FilterInfo.stub
         - stubs/Latte/Runtime/Filters.stub
         - stubs/Latte/Runtime/Helpers.stub
+        - stubs/Latte/Runtime/HtmlHelpers.stub
         - stubs/Latte/Runtime/HtmlStringable.stub
         - stubs/Latte/Runtime/Html.stub
         - stubs/Nette/HtmlStringable.stub
@@ -185,6 +185,10 @@ services:
     - Efabrica\PHPStanLatte\LinkProcessor\SignalLinkProcessor
 
     - Efabrica\PHPStanLatte\PhpDoc\LattePhpDocResolver
+    -
+        class: Efabrica\PHPStanLatte\Stubs\LatteStubFilesExtension
+        tags:
+            - phpstan.stubFilesExtension
 
     # Collectors
     -

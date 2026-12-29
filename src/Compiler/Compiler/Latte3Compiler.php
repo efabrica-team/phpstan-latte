@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Efabrica\PHPStanLatte\Compiler\Compiler;
 
-use Latte\Compiler\TemplateGenerator;
+use Closure;
+use Efabrica\PHPStanLatte\Compiler\LatteVersion;
 use Latte\Engine;
 use Latte\Essential\RawPhpExtension;
 use Latte\Extension;
+use Latte\Feature;
 use Nette\Bridges\ApplicationLatte\UIExtension;
 use Nette\Bridges\FormsLatte\FormsExtension;
+use ReflectionFunction;
 use function array_keys;
 use function array_map;
 use function array_merge;
@@ -49,14 +52,14 @@ final class Latte3Compiler extends AbstractCompiler
     {
         /** @var array<string, callable> $engineFilters */
         $engineFilters = $this->engine->getFilters();
-        return array_merge($engineFilters, $this->filters);
+        return array_merge(array_map([$this, 'extractCallableFromClosure'], $engineFilters), $this->filters);
     }
 
     public function getFunctions(): array
     {
         /** @var array<string, callable> $engineFunctions */
         $engineFunctions = $this->engine->getFunctions();
-        return array_merge($engineFunctions, $this->functions);
+        return array_merge(array_map([$this, 'extractCallableFromClosure'], $engineFunctions), $this->functions);
     }
 
     protected function createDefaultEngine(): Engine
@@ -79,8 +82,13 @@ final class Latte3Compiler extends AbstractCompiler
         $templateNode = $this->engine->parse($templateContent);
         $this->engine->applyPasses($templateNode);
         $className = $this->generateClassName();
-        $templateGenerator = new TemplateGenerator();
-        $phpContent = $templateGenerator->generate($templateNode, $className, null, $this->strictMode);
+        $this->engine->setStrictTypes($this->strictMode);
+        if (LatteVersion::isAtLeast(3, 1)) {
+            $this->engine->setFeature(Feature::MigrationWarnings, false);
+            $this->engine->setFeature(Feature::ScopedLoopVariables, false);
+        }
+        $phpContent = $this->engine->generate($templateNode, $className);
+        $phpContent = str_replace($this->engine->getTemplateClass($className), $className, $phpContent);
         $classComment = str_replace('*/', '* /', $this->generateClassComment($className, $context));
         $phpContent = preg_replace(
             '/^final class ' . $className . '\b/m',
@@ -91,6 +99,31 @@ final class Latte3Compiler extends AbstractCompiler
         $phpContent = $this->fixLines($phpContent);
         $phpContent = $this->addTypes($phpContent, $className, $actualClass);
         return $phpContent;
+    }
+
+    /**
+     * Extracts function or public method from closures like `strlen(...)` or `$object->method(...)`, because closure itself has no PHPDoc types and no name for error messages
+     *
+     * @return callable|string|array{string, string}
+     */
+    private function extractCallableFromClosure(callable $callable): callable|string|array
+    {
+        if (!$callable instanceof Closure) {
+            return $callable;
+        }
+        $reflection = new ReflectionFunction($callable);
+        if ($reflection->isAnonymous()) {
+            return $callable;
+        }
+        $name = $reflection->getName();
+        $class = $reflection->getClosureScopeClass();
+        if ($class === null) {
+            return $name;
+        }
+        if ($class->isAnonymous() || !$class->hasMethod($name) || !$class->getMethod($name)->isPublic()) {
+            return $callable;
+        }
+        return [$class->getName(), $name];
     }
 
     /**
@@ -106,11 +139,11 @@ final class Latte3Compiler extends AbstractCompiler
     private function fixLines(string $phpContent): string
     {
         // fix lines after $component->render()
-        $pattern = '/\$ʟ_tmp = \$this->global->uiControl->getComponent(.*?)\$ʟ_tmp->render\((.*?)\) (?<line>(.*?)\/\*(.*?)line (?<number>\d+)(.*?)\*\/);/s';
+        $pattern = '/\$ʟ_tmp = \$this->global->uiControl->getComponent(.*?)\$ʟ_tmp->render\((.*?)\) (?<line>(.*?)\/\*(.*?)(line|pos) (?<number>\d+)(.*?)\*\/);/s';
         $phpContent = preg_replace($pattern, '${3}' . "\n\t\t" . '$ʟ_tmp = $this->global->uiControl->getComponent${1}$ʟ_tmp->render(${2});', $phpContent) ?: '';
 
         // fix lines at the end of lines
-        $pattern = '/(.*?) (?<line>\/\*(.*?)line (?<number>\d+)(.*?)\*\/)/';
+        $pattern = '/(.*?) (?<line>\/\*(.*?)(line|pos) (?<number>\d+)(.*?)\*\/)/';
         return preg_replace($pattern, '${2}${1}', $phpContent) ?: '';
     }
 }

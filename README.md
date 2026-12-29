@@ -7,7 +7,7 @@ The extension is based on Tomas Votruba's [blog series](https://tomasvotruba.com
 
 ## Features
 
-- Supports Latte 3.0
+- Supports Latte 3.0 and 3.1
 - Templates are analysed in context in which they are rendered (one template can be analysed with different contexts if it is used on multiple places)
 - Automatically collects all existing template variables, components, simple forms, render calls,... from PHP code.
 - Analyses existence and parameters of filters and functions.

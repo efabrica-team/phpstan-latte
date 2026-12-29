@@ -2,6 +2,9 @@
 
 ## [unreleased]
 
+### Added
+- Latte 3.1 support
+
 ### Fixed
 - Fixed analysis of layout templates
 

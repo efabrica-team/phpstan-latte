@@ -13,4 +13,12 @@ class Runtime
     public static function item($item, $global): object
     {
     }
+
+    /**
+     * @param object|string|int $item
+     * @return ($type is 'Nette\\Forms\\Container' ? \Nette\Forms\Container : \Nette\Forms\Controls\BaseControl)
+     */
+    public function get($item, string $type = \Nette\Forms\Control::class): object
+    {
+    }
 }

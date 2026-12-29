@@ -1,0 +1,34 @@
+<?php
+
+namespace Latte\Runtime;
+
+use Latte\Runtime\HtmlStringable as LatteRuntimeHtmlStringable;
+use Nette\HtmlStringable as NetteHtmlStringable;
+use Stringable;
+
+/**
+ * @phpstan-type FilterString string|int|float|bool|null|Stringable|NetteHtmlStringable|LatteRuntimeHtmlStringable
+ */
+final class HtmlHelpers
+{
+    /**
+     * @param FilterString $s
+     */
+    public static function escapeText($s): string
+    {
+    }
+
+    /**
+     * @param FilterString $s
+     */
+    public static function escapeRcData($s): string
+    {
+    }
+
+    /**
+     * @param FilterString $s
+     */
+    public static function escapeComment($s): string
+    {
+    }
+}

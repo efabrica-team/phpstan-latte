@@ -21,6 +21,10 @@ final class FormsPresenter extends ParentPresenter
         $this->template->slide = new stdClass();
     }
 
+    public function actionScopedForms(): void
+    {
+    }
+
     protected function createComponentFirstForm(): Form
     {
         $form = new Form();

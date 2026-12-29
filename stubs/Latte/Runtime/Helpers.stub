@@ -2,6 +2,9 @@
 
 namespace Latte\Runtime;
 
+/**
+ * @phpstan-type FilterString string|int|float|bool|null|\Stringable|\Nette\HtmlStringable|HtmlStringable
+ */
 class Helpers implements HtmlStringable
 {
 
@@ -11,6 +14,27 @@ class Helpers implements HtmlStringable
      * @phpstan-return (A is string ? A|null : null)
      */
     public static function stringOrNull(mixed $value): ?string
+    {
+    }
+
+    /**
+     * @param FilterString $s
+     */
+    public static function escapeCss($s): string
+    {
+    }
+
+    /**
+     * @param FilterString|array<mixed> $s
+     */
+    public static function escapeJs($s): string
+    {
+    }
+
+    /**
+     * @param FilterString $s
+     */
+    public static function escapeICal($s): string
     {
     }
 
