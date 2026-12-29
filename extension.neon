@@ -27,7 +27,6 @@ parameters:
         applicationMapping: []
         presenterFactoryBootstrap: null
         engineBootstrap: null
-        macros: []
         extensions: []
         resolveAllPossiblePaths: false
         reportUnanalysedTemplates: false
@@ -58,7 +57,6 @@ parametersSchema:
         applicationMapping: arrayOf(string(), string())
         presenterFactoryBootstrap: schema(string(), nullable())
         engineBootstrap: schema(string(), nullable())
-        macros: arrayOf(string())
         extensions: arrayOf(object())
         resolveAllPossiblePaths: bool()
         reportUnanalysedTemplates: bool()
@@ -98,7 +96,6 @@ services:
             strictMode: %latte.strictMode%
             filters: %latte.filters%
             functions: %latte.functions%
-            macros: %latte.macros%
             extensions: %latte.extensions%
 
     - Efabrica\PHPStanLatte\Analyser\FileAnalyserFactory
@@ -150,7 +147,7 @@ services:
     - Efabrica\PHPStanLatte\Resolver\CallResolver\TerminatingCallResolver(%earlyTerminatingMethodCalls%, %earlyTerminatingFunctionCalls%)
     - Efabrica\PHPStanLatte\Resolver\CallResolver\OutputCallResolver()
 
-    - Efabrica\PHPStanLatte\Resolver\LayoutResolver\LayoutPathResolver(%latte.features.analyseLayoutFiles%)
+    - Efabrica\PHPStanLatte\Resolver\LayoutResolver\LayoutPathResolver(featureAnalyseLayoutFiles: %latte.features.analyseLayoutFiles%)
 
     phpstanLatteNodeVisitorStorage:
         factory: Efabrica\PHPStanLatte\Compiler\NodeVisitor\NodeVisitorStorage
@@ -161,16 +158,12 @@ services:
             - addNodeVisitor(50, Efabrica\PHPStanLatte\Compiler\NodeVisitor\CopyDefinedVarsToOtherMethodsNodeVisitor())
             - addNodeVisitor(100, Efabrica\PHPStanLatte\Compiler\NodeVisitor\AddTypeToComponentNodeVisitor())
             - addNodeVisitor(100, Efabrica\PHPStanLatte\Compiler\NodeVisitor\AddVarTypesNodeVisitor(%latte.globalVariables%))
-            - addNodeVisitor(100, Efabrica\PHPStanLatte\Compiler\NodeVisitor\ChangeExtractArrayToVarTypesNodeVisitor(%latte.globalVariables%))
             - addNodeVisitor(100, Efabrica\PHPStanLatte\Compiler\NodeVisitor\RenderBlockNodeVisitor())
-            - addNodeVisitor(100, Efabrica\PHPStanLatte\Compiler\NodeVisitor\ChangeLifArrayToLifVariableNodeVisitor())
             - addNodeVisitor(100, Efabrica\PHPStanLatte\Compiler\NodeVisitor\CastObGetFlushToStringNodeVisitor())
             - addNodeVisitor(200, Efabrica\PHPStanLatte\Compiler\NodeVisitor\TransformNClassNodeVisitor())
-            - addNodeVisitor(200, Efabrica\PHPStanLatte\Compiler\NodeVisitor\TransformNAttrNodeVisitor())
             - addNodeVisitor(200, Efabrica\PHPStanLatte\Compiler\NodeVisitor\TransformForeachWithIteratorNodeVisitor())
             - addNodeVisitor(200, Efabrica\PHPStanLatte\Compiler\NodeVisitor\LinkNodeVisitor())
             - addNodeVisitor(200, Efabrica\PHPStanLatte\Compiler\NodeVisitor\ChangeNotNullToEqualsNullNodeVisitor())
-            - addNodeVisitor(200, Efabrica\PHPStanLatte\Compiler\NodeVisitor\ChangeGetParentNameToCompareWithNullNodeVisitor())
             - addNodeVisitor(200, Efabrica\PHPStanLatte\Compiler\NodeVisitor\RemoveExtractNodeVisitor())
             - addNodeVisitor(300, Efabrica\PHPStanLatte\Compiler\NodeVisitor\AddFormClassesNodeVisitor())
             - addNodeVisitor(300, Efabrica\PHPStanLatte\Compiler\NodeVisitor\ReportNonExistingFieldOptionNodeVisitor())

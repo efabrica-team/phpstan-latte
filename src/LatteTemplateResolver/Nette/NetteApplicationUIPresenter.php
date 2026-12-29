@@ -23,6 +23,7 @@ use function count;
 use function dirname;
 use function file_exists;
 use function is_dir;
+use function is_file;
 use function lcfirst;
 use function preg_replace;
 use function str_replace;
@@ -145,10 +146,21 @@ final class NetteApplicationUIPresenter extends AbstractClassTemplateResolver
                         ->line($actionDefinition['line']));
                     continue;
                 }
+                if (!is_file($template)) {
+                    $result->addErrorFromBuilder(RuleErrorBuilder::message('Rendered latte template ' . $template . ' does not exist.')
+                        ->identifier('latte.notFound')
+                        ->file($classReflection->getFileName() ?? 'unknown')
+                        ->line($actionDefinition['line']));
+                    continue;
+                }
                 $result->addTemplate(new Template($template, $classReflection->getName(), $actionName, $actionDefinition['templateContext']));
 
                 $layoutFilePath = $this->layoutPathResolver->resolve($template);
-                if ($layoutFilePath !== null) {
+                if ($layoutFilePath !== null && !is_file($layoutFilePath)) {
+                    $result->addErrorFromBuilder(RuleErrorBuilder::message('Layout latte template ' . $layoutFilePath . ' does not exist.')
+                        ->identifier('latte.notFound')
+                        ->file($template));
+                } elseif ($layoutFilePath !== null) {
                     $result->addTemplate(new Template($layoutFilePath, $classReflection->getName(), $actionName, $actionDefinition['templateContext']));
                 }
             }
@@ -166,7 +178,11 @@ final class NetteApplicationUIPresenter extends AbstractClassTemplateResolver
             $result->addTemplate(new Template($actionDefinition['defaultTemplate'], $classReflection->getName(), $actionName, $actionDefinition['templateContext']));
 
             $layoutFilePath = $this->layoutPathResolver->resolve($actionDefinition['defaultTemplate']);
-            if ($layoutFilePath !== null) {
+            if ($layoutFilePath !== null && !is_file($layoutFilePath)) {
+                $result->addErrorFromBuilder(RuleErrorBuilder::message('Layout latte template ' . $layoutFilePath . ' does not exist.')
+                    ->identifier('latte.notFound')
+                    ->file($actionDefinition['defaultTemplate']));
+            } elseif ($layoutFilePath !== null) {
                 $result->addTemplate(new Template($layoutFilePath, $classReflection->getName(), $actionName, $actionDefinition['templateContext']));
             }
         }

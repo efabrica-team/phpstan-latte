@@ -32,7 +32,6 @@ use PHPStan\Analyser\ScopeFactory;
 use PHPStan\Parser\Parser;
 use PHPStan\Parser\ParserErrorsException;
 use PHPStan\Type\ObjectType;
-use function array_change_key_case;
 use function array_merge;
 use function file_put_contents;
 use function get_class;
@@ -165,7 +164,6 @@ final class Postprocessor
                 $filters[$filter->getName()] = $filter->getTypeAsString();
             }
             $filters = array_merge($filters, $this->compiler->getFilters());
-            $filters = LatteVersion::isLatte2() ? array_change_key_case($filters) : $filters;
             $nodeVisitor->setFilters($filters);
         }
         if ($nodeVisitor instanceof FunctionsNodeVisitorInterface) {

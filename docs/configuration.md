@@ -42,22 +42,7 @@ Example `latte.engine.php` for loading configured Engine from Nette application 
 return App\Bootstrap::boot()->createContainer()->getService("latte.templateFactory")->createTemplate()->getLatte();
 ```
 
-### macros (Latte 2 only)
-Type: `array`
-
-List of methods to register macros in format `Class::method`.
-
-Macros known to Latte engine are added by default. If you use `engineBootstrap` you probably do not need to set this up manually. 
-
-Example:
-```neon
-parameters:
-    latte:
-        macros:
-            - MyMacro::install
-```
-
-### extensions (Latte 3 only)
+### extensions
 Type: `array`
 
 List of Latte extension classes.
@@ -189,7 +174,7 @@ Example:
 parameters:
     latte:
         errorPatternsToIgnore:
-            - '/Unknown tag/'
+            - '/Unexpected tag/'
 ```
 
 ### warningPatterns

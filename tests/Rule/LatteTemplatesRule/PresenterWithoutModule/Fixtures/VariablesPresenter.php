@@ -169,6 +169,29 @@ final class VariablesPresenter extends ParentPresenter
         $this->template->objectShape = $this->objectShape;
     }
 
+    public function actionVariableLayout(): void
+    {
+        $this->template->layoutFile = 'other.latte';
+    }
+
+    public function actionMissingLayout(): void
+    {
+    }
+
+    public function actionMissingExtends(): void
+    {
+    }
+
+    public function actionMissingFile(): void
+    {
+        $this->template->setFile(__DIR__ . '/templates/Variables/missing.latte');
+    }
+
+    public function actionFileWithMissingLayout(): void
+    {
+        $this->template->setFile(__DIR__ . '/templates/Variables/customMissingLayout.latte');
+    }
+
     private function itemsToArrayAssignWithoutTypes(): array
     {
         return ['one', 'two'];

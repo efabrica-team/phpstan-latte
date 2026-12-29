@@ -50,6 +50,7 @@ final class CollectorResultForSimpleControlTest extends CollectorResultTest
             'TEMPLATE test.latte SomeControl::renderTest ["presenter","control","flashes","c","d"] []',
             'TEMPLATE param_a.latte SomeControl::renderWildcard ["presenter","control","flashes","a","c"] []',
             'TEMPLATE param_b.latte SomeControl::renderWildcard ["presenter","control","flashes","a","c"] []',
+            'TEMPLATE unknownTag.latte SomeControl::renderUnknownTag ["presenter","control","flashes"] []',
         ]);
     }
 

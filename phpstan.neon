@@ -111,77 +111,15 @@ parameters:
         -
             messages:
                 - '#Comparison operation "(<|>|<=|>=)" between [0-9]{5} and [0-9]{5} is always (true|false).#'
+                - '#^Result of && is always (true|false)\.$#'
                 - '#isLatte.*\(\) never returns (true|false) so the return type can be changed to (true|false).#'
             path: src/Compiler/LatteVersion.php
-            reportUnmatched: false
-        # Errors cause by multiple latte compiler engines
-        -
-            messages:
-                - '#^Property Efabrica\\PHPStanLatte\\Compiler\\Compiler\\CompilerFactory\:\:\$extensions has unknown class Latte\\Extension as its type\.$#'
-                - '#^Parameter \$extensions of method Efabrica\\PHPStanLatte\\Compiler\\Compiler\\CompilerFactory\:\:__construct\(\) has invalid type Latte\\Extension\.$#'
-            path: src/Compiler/Compiler/CompilerFactory.php
-            reportUnmatched: false
-
-        -
-            messages:
-                - '#^Property Efabrica\\PHPStanLatte\\Compiler\\Compiler\\Latte2Compiler\:\:\$parser has unknown class Latte\\Parser as its type\.$#'
-                - '#^Property Efabrica\\PHPStanLatte\\Compiler\\Compiler\\Latte2Compiler\:\:\$compiler has unknown class Latte\\Compiler as its type\.$#'
-                - '#^Parameter \$parser of method Efabrica\\PHPStanLatte\\Compiler\\Compiler\\Latte2Compiler\:\:__construct\(\) has invalid type Latte\\Parser\.$#'
-                - '#^Parameter \$compiler of method Efabrica\\PHPStanLatte\\Compiler\\Compiler\\Latte2Compiler\:\:__construct\(\) has invalid type Latte\\Compiler\.$#'
-                - '#^Parameter \#1 \$compiler of static method .*Macros::install\(\) expects Latte\\Compiler, mixed given\.#'
-                - '#^Call to method parse\(\) on an unknown class Latte\\Parser\.$#'
-                - '#^Cannot call method parse\(\) on mixed.$#'
-                - '#^Call to method compile\(\) on an unknown class Latte\\Compiler\.$#'
-                - '#^Cannot call method compile\(\) on mixed.$#'
-                - '#^Call to an undefined method Latte\\Engine::getCompiler\(\).$#'
-                - '#^Call to an undefined method Latte\\Engine::getParser\(\).$#'
-                - '#^Call to method parse\(\) on an unknown class Latte\\Parser\.$#'
-                - '#^Instantiated class Latte\\Runtime\\Defaults not found\.$#'
-                - '#^Call to method getFilters\(\) on an unknown class Latte\\Runtime\\Defaults\.$#'
-                - '#^Call to method getFunctions\(\) on an unknown class Latte\\Runtime\\Defaults\.$#'
-                - '#^Cannot call method getFunctions\(\) on mixed.$#'
-                - '#^Cannot call method setFunctions\(\) on mixed.$#'
-                - '#^Cannot call method getLine\(\) on mixed.$#'
-                - '#^Method Efabrica\\PHPStanLatte\\Compiler\\Compiler\\Latte2Compiler::getFilters\(\) should return array<string, array\{string, string\}\|string> but returns array<callable\(\): mixed>.#'
-                - '#^Parameter \$compiler of method Efabrica\\PHPStanLatte\\Compiler\\Compiler\\Latte2Compiler\:\:installMacros\(\) has invalid type Latte\\Compiler\.$#'
-                - '#^PHPDoc tag @var references internal class .*#'
-                - '#^Instantiation of internal class .*#'
-                - '#^Call to method .* of internal class .* from outside its root namespace .*\.#'
-                - '#^Parameter \#2 \$name of method Latte\\CompileException::setSource\(\) expects string\|null, int\|null given\.#'
-                - '#^Parameter \#1 \$phpContent of method Efabrica\\PHPStanLatte\\Compiler\\Compiler\\Latte2Compiler::fixLines\(\) expects string, mixed given\.#'
-            path: src/Compiler/Compiler/Latte2Compiler.php
-            reportUnmatched: false
-
-        -
-            messages:
-                - '#^Parameter \$extensions of method Efabrica\\PHPStanLatte\\Compiler\\Compiler\\Latte3Compiler\:\:__construct\(\) has invalid type Latte\\Extension\.$#'
-                - '#^Parameter \#2 \$extensions of method Efabrica\\PHPStanLatte\\Compiler\\Compiler\\Latte3Compiler\:\:installExtensions\(\) expects array\<Latte\\Extension\>, array\<Latte\\Essential\\RawPhpExtension\|Latte\\Extension\|Nette\\Bridges\\ApplicationLatte\\UIExtension\|Nette\\Bridges\\FormsLatte\\FormsExtension\> given\.$#'
-                - '#^Call to an undefined method Latte\\Engine\:\:parse\(\)\.$#'
-                - '#^Call to an undefined method Latte\\Engine\:\:applyPasses\(\)\.$#'
-                - '#^Instantiated class Latte\\Compiler\\TemplateGenerator not found\.$#'
-                - '#^Call to method generate\(\) on an unknown class Latte\\Compiler\\TemplateGenerator\.$#'
-                - '#^Call to an undefined method Latte\\Engine\:\:getExtensions\(\)\.$#'
-                - '#^Call to an undefined method Latte\\Engine\:\:getFunctions\(\)\.$#'
-                - '#^Parameter \$extensions of method Efabrica\\PHPStanLatte\\Compiler\\Compiler\\Latte3Compiler\:\:installExtensions\(\) has invalid type Latte\\Extension\.$#'
-                - '#^Call to an undefined method Latte\\Engine\:\:addExtension\(\)\.$#'
-                - '#^Parameter \#1 \$phpContent of method Efabrica\\PHPStanLatte\\Compiler\\Compiler\\Latte3Compiler::fixLines\(\) expects string, mixed given\.#'
-                - '#^PHPDoc tag @var with type array<string, callable> is not subtype of type array<string>\.#'
-                - '#^Parameter \#1 \$object of function get_class expects object, mixed given\.#'
-                - '#^Call to function is_array\(\) with array<Latte\\Extension> will always evaluate to true\.#'
-                - '#^Call to function is_object\(\) with Latte\\Extension will always evaluate to true\.#'
-            path: src/Compiler/Compiler/Latte3Compiler.php
-            reportUnmatched: false
-
-        -
-            message: '#^Method Latte\\CompileException\:\:setSource\(\) invoked with 3 parameters, 1-2 required\.$#'
-            path: src/Compiler/Compiler/Latte2Compiler.php
             reportUnmatched: false
 
         # is covered by backward compatibility promise
         -
             messages:
                 - '#^Although PHPStan\\Node\\InClassNode is covered by backward compatibility promise, this instanceof assumption might break because it''s not guaranteed to always stay the same\.$#'
-                - '#^Although PHPStan\\Node\\ClassMethod is covered by backward compatibility promise, this instanceof assumption might break because it''s not guaranteed to always stay the same\.$#'
             reportUnmatched: false
 
         # to be done later, no idea how to fix it now
@@ -197,14 +135,6 @@ parameters:
                 - '#^Doing instanceof PHPStan\\Type\\Generic\\GenericObjectType is error-prone and deprecated\.$#'
             path: src/LatteContext/Collector/ComponentCollector.php
         -
-            messages:
-                - '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
-                - '#^Parameter \#1 \$object of function get_class expects object, mixed given\.$#'
-            paths:
-                - src/Compiler/NodeVisitor/ChangeFiltersNodeVisitor.php
-                - src/Compiler/NodeVisitor/ChangeFunctionsNodeVisitor.php
-            reportUnmatched: false
-        -
             # present only in nette/utils 4
             message: '#^PHPDoc tag @var with type SplFileInfo is not subtype of native type Nette\\Utils\\FileInfo\.$#'
             reportUnmatched: false
@@ -212,6 +142,3 @@ parameters:
             message: '#^Parameter \#1 .* of static method .*::fromJson\(\) expects array{.*}, array.* given\.$#'
         -
             message: '#^Parameter \#1 .* of static method .*::.*FromJson\(\) expects array{.*}, array.* given\.$#'
-        -
-            message: '#^Method Efabrica\\PHPStanLatte\\Compiler\\LatteVersion::isLatte.\(\) never returns (true|false) so the return type can be changed to (true|false)\.$#'
-            reportUnmatched: false

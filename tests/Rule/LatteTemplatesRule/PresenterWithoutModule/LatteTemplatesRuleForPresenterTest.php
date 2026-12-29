@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule;
 
-use Efabrica\PHPStanLatte\Compiler\LatteVersion;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\LatteTemplatesRuleTest;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Fixtures\LinksPresenter;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Fixtures\VariablesPresenter;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Source\CustomFormRenderer;
 use Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Source\SomeControl;
-use const PHP_VERSION_ID;
 
 final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
 {
@@ -532,6 +530,31 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 7,
                 '@layoutOther.latte',
             ],
+            [
+                'Layout latte template ' . __DIR__ . '/Fixtures/templates/Variables/missing.latte does not exist.',
+                -1,
+                'missingLayout.latte',
+            ],
+            [
+                'Layout latte template ' . __DIR__ . '/Fixtures/templates/Variables/missing.latte does not exist.',
+                -1,
+                'customMissingLayout.latte',
+            ],
+            [
+                'Layout latte template ' . __DIR__ . '/Fixtures/templates/Variables/missing.latte does not exist.',
+                -1,
+                'customMissingLayout.latte',
+            ],
+            [
+                'Layout latte template ' . __DIR__ . '/Fixtures/templates/Variables/missing.latte does not exist.',
+                -1,
+                'missingExtends.latte',
+            ],
+            [
+                'Rendered latte template ' . __DIR__ . '/Fixtures/templates/Variables/missing.latte does not exist.',
+                185,
+                'VariablesPresenter.php',
+            ],
         ]);
     }
 
@@ -712,7 +735,7 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
             ],
             [
                 'Form with name "notExisting" probably does not exist.',
-                LatteVersion::isLatte3() ? 48 : 45,
+                48,
                 'default.latte',
             ],
             [
@@ -795,14 +818,12 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 10,
                 '@layout.latte',
             ],
-        ];
-        if (LatteVersion::isLatte3()) {
-            $expectedErrors[] = [
+            [
                 'PHPDoc tag @var with type Nette\Forms\Controls\BaseControl is not subtype of type Nette\Forms\Controls\TextArea.', // Should be removed after issue https://github.com/efabrica-team/phpstan-latte/issues/444 is resolved
                 55,
                 'default.latte',
-            ];
-        }
+            ],
+        ];
         $this->analyse([__DIR__ . '/Fixtures/FormsPresenter.php'], $expectedErrors);
     }
 
@@ -916,80 +937,38 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 22,
                 'default.latte',
             ],
-        ];
-
-        if (LatteVersion::isLatte3()) {
-            $expectedErrors[] = [
+            [
                 'Unexpected \'|\' (on line 2 at column 6)',
                 2,
                 'translate_new.latte',
-            ];
-            $expectedErrors[] = [
+            ],
+            [
                 'Parameter #1 $s of static method Latte\Essential\Filters::lower() expects bool|float|int|string|Stringable|null, stdClass given.',
                 19,
                 'default.latte',
-            ];
-            $expectedErrors[] = [
+            ],
+            [
                 'Parameter #1 $s of static method Latte\Essential\Filters::upper() expects bool|float|int|string|Stringable|null, stdClass given.',
                 20,
                 'default.latte',
-            ];
-            $expectedErrors[] = [
+            ],
+            [
                 'Parameter #1 $s of static method Latte\Essential\Filters::capitalize() expects bool|float|int|string|Stringable|null, stdClass given.',
                 21,
                 'default.latte',
-            ];
-            $expectedErrors[] = [
+            ],
+            [
                 'Parameter #1 $value of static method Latte\Essential\Filters::slice() expects array<mixed>|string, string|null given.',
                 22,
                 'default.latte',
-            ];
-            $expectedErrors[] = [
+            ],
+            [
                 'Unable to resolve the template type T in call to static method Latte\Essential\Filters::slice()',
                 22,
                 'default.latte',
                 'See: https://phpstan.org/blog/solving-phpstan-error-unable-to-resolve-template-type',
-            ];
-        } else {
-            $expectedErrors[] = [
-                'Syntax error, unexpected \')\'',
-                -1,
-                'translate_new.latte',
-            ];
-
-            $filterStringType = 'bool|float|int|';
-            if (PHP_VERSION_ID < 80000) {
-                $filterStringType .= 'Latte\Runtime\HtmlStringable|Nette\HtmlStringable|';
-            }
-            $filterStringType .= 'string|Stringable|null';
-
-            $expectedErrors[] = [
-                'Parameter #1 $s of static method Latte\Runtime\Filters::lower() expects ' . $filterStringType . ', stdClass given.',
-                19,
-                'default.latte',
-            ];
-            $expectedErrors[] = [
-                'Parameter #1 $s of static method Latte\Runtime\Filters::upper() expects ' . $filterStringType . ', stdClass given.',
-                20,
-                'default.latte',
-            ];
-            $expectedErrors[] = [
-                'Parameter #1 $s of static method Latte\Runtime\Filters::capitalize() expects ' . $filterStringType . ', stdClass given.',
-                21,
-                'default.latte',
-            ];
-            $expectedErrors[] = [
-                'Parameter #1 $value of static method Latte\Runtime\Filters::slice() expects array<mixed>|string, string|null given.',
-                22,
-                'default.latte',
-            ];
-            $expectedErrors[] = [
-                'Unable to resolve the template type T in call to static method Latte\Runtime\Filters::slice()',
-                22,
-                'default.latte',
-                'See: https://phpstan.org/blog/solving-phpstan-error-unable-to-resolve-template-type',
-            ];
-        }
+            ],
+        ];
 
         $this->analyse([__DIR__ . '/Fixtures/FiltersPresenter.php'], $expectedErrors);
     }
@@ -1091,7 +1070,7 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 'Cannot load presenter \'Links:Invalid\', class \'Efabrica\PHPStanLatte\Tests\Rule\LatteTemplatesRule\PresenterWithoutModule\Fixtures\LinksModule\InvalidPresenter\' was not found.',
                 73,
                 'default.latte',
-                'Check if your PHPStan configuration for latte > applicationMapping is correct. See https://github.com/efabrica-team/phpstan-latte/docs/configuration.md#applicationmapping',
+                'Check if your PHPStan configuration for latte > applicationMapping is correct. See https://github.com/efabrica-team/phpstan-latte/blob/main/docs/configuration.md#applicationmapping',
             ],
             [
                 'Parameter #2 $param2 of method ' . LinksPresenter::class . '::renderParamsMismatch() expects string, null given.',
@@ -1418,16 +1397,6 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 '@layout.latte',
             ],
             [
-                'Undefined variable: $title',
-                7,
-                '@layout.latte',
-            ],
-            [
-                'Undefined variable: $neverDefined',
-                10,
-                '@layout.latte',
-            ],
-            [
                 'Undefined variable: $neverDefined',
                 10,
                 '@layout.latte',
@@ -1495,16 +1464,6 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
             [
                 'Component with name "header" probably doesn\'t exist.',
                 11,
-                '@layout.latte',
-            ],
-            [
-                'Component with name "header" probably doesn\'t exist.',
-                11,
-                '@layout.latte',
-            ],
-            [
-                'Component with name "footer" probably doesn\'t exist.',
-                13,
                 '@layout.latte',
             ],
             [
@@ -1730,20 +1689,12 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 13,
                 '@layout.latte',
             ],
-        ];
-        if (LatteVersion::isLatte3()) {
-            $expectedErrors[] = [
+            [
                 'Combination of n:snippet with n:foreach is invalid, use n:inner-foreach (on line 3 at column 6)',
                 3,
                 'compileError.latte',
-            ];
-        } else {
-            $expectedErrors[] = [
-                'Combination of n:snippet with n:foreach is invalid, use n:inner-foreach (on line 3)',
-                3,
-                'compileError.latte',
-            ];
-        }
+            ],
+        ];
         $this->analyse([__DIR__ . '/Fixtures/SnippetsPresenter.php'], $expectedErrors);
     }
 }

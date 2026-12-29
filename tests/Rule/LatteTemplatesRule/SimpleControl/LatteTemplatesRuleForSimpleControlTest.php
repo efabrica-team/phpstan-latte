@@ -128,6 +128,12 @@ final class LatteTemplatesRuleForSimpleControlTest extends LatteTemplatesRuleTes
                 41,
                 'SomeControl.php',
             ],
+            [
+                'Unexpected tag {myTag} (on line 1 at column 1)',
+                1,
+                'unknownTag.latte',
+                'If this is a custom tag, configure your Latte engine in phpstan.neon: parameters > latte. See https://github.com/efabrica-team/phpstan-latte/blob/main/docs/configuration.md#latte-engine-configuration',
+            ],
         ]);
     }
 
@@ -538,9 +544,6 @@ final class LatteTemplatesRuleForSimpleControlTest extends LatteTemplatesRuleTes
         ]);
     }
 
-    /**
-     * @requires PHP >= 8.1
-     */
     public function testEnums(): void
     {
         $this->analyse([__DIR__ . '/Fixtures/Enums/SomeControl.php', __DIR__ . '/Source/EnumSomething.php'], [

@@ -14,10 +14,7 @@ use function array_keys;
 use function array_map;
 use function array_merge;
 use function class_exists;
-use function get_class;
 use function implode;
-use function is_array;
-use function is_object;
 use function md5;
 use function preg_replace;
 use function str_replace;
@@ -41,16 +38,10 @@ final class Latte3Compiler extends AbstractCompiler
 
     public function getCacheKey(): string
     {
-        $extensions = $this->engine->getExtensions();
-        if (!is_array($extensions)) {
-            $extensions = [];
-        }
         return md5(
             implode('', array_keys($this->getFilters())) .
             implode('', array_keys($this->getFunctions())) .
-            implode('', array_map(function ($extension) {
-                return is_object($extension) ? get_class($extension) : null;
-            }, $extensions))
+            implode('', array_map('get_class', $this->engine->getExtensions()))
         );
     }
 
@@ -89,7 +80,6 @@ final class Latte3Compiler extends AbstractCompiler
         $this->engine->applyPasses($templateNode);
         $className = $this->generateClassName();
         $templateGenerator = new TemplateGenerator();
-        /** @var string $phpContent */
         $phpContent = $templateGenerator->generate($templateNode, $className, null, $this->strictMode);
         $classComment = str_replace('*/', '* /', $this->generateClassComment($className, $context));
         $phpContent = preg_replace(

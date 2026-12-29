@@ -9,6 +9,7 @@ use Efabrica\PHPStanLatte\Error\LineMapper\LineMap;
 use Efabrica\PHPStanLatte\Error\LineMapper\LineMapper;
 use Efabrica\PHPStanLatte\Error\Transformer\ErrorTransformerInterface;
 use Efabrica\PHPStanLatte\LinkProcessor\PresenterFactoryFaker;
+use Latte\CompileException;
 use PHPStan\Analyser\Error;
 use PHPStan\Rules\FileRuleError;
 use PHPStan\Rules\IdentifierRuleError;
@@ -30,21 +31,18 @@ final class ErrorBuilder
         '/Function __latteCompileError not found./', // do not check fake function used to pass compile errors
         '/PHPStanLatteTemplate/', // errors connected with compiled template class
         '/Method Nette\\\\Application\\\\UI\\\\Renderable::redrawControl\(\) invoked with 2 parameters, 0 required\./', // we will not test latte compiler itself
-        '/Method Nette\\\\Application\\\\UI\\\\IRenderable::redrawControl\(\) invoked with 2 parameters, 0 required\./', // we will not test latte compiler itself
-        '/Access to private property \$blocks of parent class Latte\\\\Runtime\\\\Template\./', // we will not test latte compiler itself
         '/Parameter \#1 \$array of function extract is passed by reference, so it expects variables only\./', // we will not test latte compiler itself
         '/Parameter \#1 \$var_array of function extract is passed by reference, so it expects variables only\./', // we will not test latte compiler itself
         '/Call to an undefined method Nette\\\\ComponentModel\\\\IComponent::render\(\)\./', # rendering of unknown components
         '/Parameter #1 \$blocks of method Nette\\\\Bridges\\\\ApplicationLatte\\\\SnippetDriver::renderSnippets\(\) expects .*/', # nette internal error
         '/Parameter #1 \$blocks of method Nette\\\\Bridges\\\\ApplicationLatte\\\\SnippetRuntime::renderSnippets\(\) expects .*/', # nette internal error
-        '/Parameter #3 \$blocks of static method Nette\\\\Bridges\\\\ApplicationLatte\\\\UIRuntime::initialize\(\) expects .*/', # nette internal error
         '/Cannot call method getParent\(\) on Latte\\\\Essential\\\\CachingIterator\|null\./', # latte internal error
         '/Cannot call method attributes\(\) on Nette\\\\Utils\\\\Html\|null\./', # latte internal error
         '/Only booleans are allowed in an if condition, bool\|null given\./', // latte code don't pass phpstan/strict-rules
         '/Instanceof between .* and Nette\\\\Application\\\\UI\\\\Renderable will always evaluate to true\./', // latte code don't pass phpstan/strict-rules
-        '/Parameter #2 \$parent of class (Latte\\\\Runtime\\\\CachingIterator|Latte\\\\Essential\\\\CachingIterator) constructor expects (Latte\\\\Runtime\\\\CachingIterator|Latte\\\\Essential\\\\CachingIterator)\|null, mixed given\./', // creating caching iterator
-        '/Cannot access property (.*?) on (Latte\\\\Runtime\\\\CachingIterator|Latte\\\\Essential\\\\CachingIterator)\|null\./', // inner foreach cause that phpstan thinks there is null in CachingIterator
-        '/Cannot call method (.*?) on (Latte\\\\Runtime\\\\CachingIterator|Latte\\\\Essential\\\\CachingIterator)\|null\./', // inner foreach cause that phpstan thinks there is null in CachingIterator
+        '/Parameter #2 \$parent of class Latte\\\\Essential\\\\CachingIterator constructor expects Latte\\\\Essential\\\\CachingIterator\|null, mixed given\./', // creating caching iterator
+        '/Cannot access property (.*?) on Latte\\\\Essential\\\\CachingIterator\|null\./', // inner foreach cause that phpstan thinks there is null in CachingIterator
+        '/Cannot call method (.*?) on Latte\\\\Essential\\\\CachingIterator\|null\./', // inner foreach cause that phpstan thinks there is null in CachingIterator
         '/Parameter #3 \$s of static method Latte\\\\Runtime\\\\Filters::convertTo\(\) expects string, mixed given\./', // latte 3 internal error
         '/Cannot call method addAttributes\(\) on Nette\\\\Utils\\\\Html\|string\./', // we will not test latte compiler itself
         '/Cannot call method addAttributes\(\) on Nette\\\\Utils\\\\Html\|null\./', // we will not test latte compiler itself
@@ -74,7 +72,6 @@ final class ErrorBuilder
         '/Call to function array_key_exists\(\) with .* will always evaluate to (true|false)\./',
         '/Parameter #2 \$array of function implode expects array<string>, array<int, mixed> given\./', // n:class generates implode with mixed array
         '/Value assigned to variable .* is never read/',
-        '/^Value (assigned to|of) variable \$iterations /', // latte 2 adds unused $iterations to every foreach
         '/is assigned value .* but it already has that value/',
         '/Coalesce operator \?\? is unnecessary/',
     ];
@@ -159,6 +156,23 @@ final class ErrorBuilder
         }
         if ($this->shouldErrorBeIgnored($error->getMessage())) {
             return null;
+        }
+        return $ruleErrorBuilder->build();
+    }
+
+    public function buildCompileError(CompileException $exception, string $templatePath, string $context): IdentifierRuleError
+    {
+        $error = $this->transformError(new LatteError($exception->getMessage()));
+
+        $ruleErrorBuilder = RuleErrorBuilder::message($error->getMessage())
+            ->file($templatePath)
+            ->identifier('latte.compileError')
+            ->metadata(['context' => $context]);
+        if ($exception->position) {
+            $ruleErrorBuilder->line($exception->position->line);
+        }
+        if ($error->getTip()) {
+            $ruleErrorBuilder->tip($error->getTip());
         }
         return $ruleErrorBuilder->build();
     }

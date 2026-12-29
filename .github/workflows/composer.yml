@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [ '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5' ]
+        php: [ '8.2', '8.3', '8.4', '8.5' ]
     name: Composer outdated - PHP ${{ matrix.php }}
 
     steps:
@@ -32,4 +32,4 @@ jobs:
         run: composer update --no-progress --no-interaction
 
       - name: Composer outdated
-        run: composer outdated -D --strict --ignore=phpunit/phpunit --ignore=nikic/php-parser --ignore=nette/finder --ignore=nette/utils --ignore=latte/latte --ignore=nette/application --ignore=nette/forms
+        run: composer outdated -D --strict --ignore=phpunit/phpunit --ignore=nikic/php-parser --ignore=nette/utils --ignore=latte/latte --ignore=nette/application --ignore=nette/forms

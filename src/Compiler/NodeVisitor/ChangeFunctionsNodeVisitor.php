@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Efabrica\PHPStanLatte\Compiler\NodeVisitor;
 
 use Closure;
-use Efabrica\PHPStanLatte\Compiler\LatteVersion;
 use Efabrica\PHPStanLatte\Compiler\NodeVisitor\Behavior\ExprTypeNodeVisitorBehavior;
 use Efabrica\PHPStanLatte\Compiler\NodeVisitor\Behavior\ExprTypeNodeVisitorInterface;
 use Efabrica\PHPStanLatte\Compiler\NodeVisitor\Behavior\FunctionsNodeVisitorBehavior;
@@ -55,7 +54,6 @@ use function is_array;
 use function is_string;
 use function str_contains;
 use function str_starts_with;
-use function strtolower;
 
 final class ChangeFunctionsNodeVisitor extends NodeVisitorAbstract implements FunctionsNodeVisitorInterface, ExprTypeNodeVisitorInterface, ScopeNodeVisitorInterface
 {
@@ -132,7 +130,7 @@ final class ChangeFunctionsNodeVisitor extends NodeVisitorAbstract implements Fu
 
     private function createFunctionVariableName(string $functionName): string
     {
-        return '__function__' . (LatteVersion::isLatte2() ? strtolower($functionName) : $functionName);
+        return '__function__' . $functionName;
     }
 
     /**

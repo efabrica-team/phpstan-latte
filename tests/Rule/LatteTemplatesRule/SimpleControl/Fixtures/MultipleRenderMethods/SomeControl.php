@@ -40,4 +40,10 @@ final class SomeControl extends Control
         $this->template->setFile(__DIR__ . '/invalid_file.latte');
         $this->template->render();
     }
+
+    public function renderUnknownTag(): void
+    {
+        $this->template->setFile(__DIR__ . '/unknownTag.latte');
+        $this->template->render();
+    }
 }

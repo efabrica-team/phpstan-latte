@@ -12,17 +12,16 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\NodeVisitorAbstract;
-use function in_array;
 
 /**
  * changed output from:
  * <code>
- * foreach ($iterator = $ʟ_it = new LR\CachingIterator($stringList, $ʟ_it ?? null) as $string)
+ * foreach ($iterator = $ʟ_it = new Latte\Essential\CachingIterator($stringList, $ʟ_it ?? null) as $string)
  * </code>
  *
  * to:
  * <code>
- * $iterator = $ʟ_it = new LR\CachingIterator($stringList, $ʟ_it ?? null)
+ * $iterator = $ʟ_it = new Latte\Essential\CachingIterator($stringList, $ʟ_it ?? null)
  * foreach ($stringList as $string) {
  * </code>
  */
@@ -63,7 +62,7 @@ final class TransformForeachWithIteratorNodeVisitor extends NodeVisitorAbstract
         }
 
         $name = $this->nameResolver->resolve($construct->class);
-        if (!in_array($name, ['LR\CachingIterator', 'Latte\Runtime\CachingIterator', 'Latte\Essential\CachingIterator'], true)) {
+        if ($name !== 'Latte\Essential\CachingIterator') {
             return null;
         }
 
