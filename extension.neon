@@ -147,7 +147,7 @@ services:
     - Efabrica\PHPStanLatte\Resolver\CallResolver\TerminatingCallResolver(%earlyTerminatingMethodCalls%, %earlyTerminatingFunctionCalls%)
     - Efabrica\PHPStanLatte\Resolver\CallResolver\OutputCallResolver()
 
-    - Efabrica\PHPStanLatte\Resolver\LayoutResolver\LayoutPathResolver(%latte.features.analyseLayoutFiles%)
+    - Efabrica\PHPStanLatte\Resolver\LayoutResolver\LayoutPathResolver(featureAnalyseLayoutFiles: %latte.features.analyseLayoutFiles%)
 
     phpstanLatteNodeVisitorStorage:
         factory: Efabrica\PHPStanLatte\Compiler\NodeVisitor\NodeVisitorStorage

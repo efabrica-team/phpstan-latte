@@ -530,6 +530,31 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 7,
                 '@layoutOther.latte',
             ],
+            [
+                'Layout latte template ' . __DIR__ . '/Fixtures/templates/Variables/missing.latte does not exist.',
+                -1,
+                'missingLayout.latte',
+            ],
+            [
+                'Layout latte template ' . __DIR__ . '/Fixtures/templates/Variables/missing.latte does not exist.',
+                -1,
+                'customMissingLayout.latte',
+            ],
+            [
+                'Layout latte template ' . __DIR__ . '/Fixtures/templates/Variables/missing.latte does not exist.',
+                -1,
+                'customMissingLayout.latte',
+            ],
+            [
+                'Layout latte template ' . __DIR__ . '/Fixtures/templates/Variables/missing.latte does not exist.',
+                -1,
+                'missingExtends.latte',
+            ],
+            [
+                'Rendered latte template ' . __DIR__ . '/Fixtures/templates/Variables/missing.latte does not exist.',
+                185,
+                'VariablesPresenter.php',
+            ],
         ]);
     }
 
@@ -1372,16 +1397,6 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
                 '@layout.latte',
             ],
             [
-                'Undefined variable: $title',
-                7,
-                '@layout.latte',
-            ],
-            [
-                'Undefined variable: $neverDefined',
-                10,
-                '@layout.latte',
-            ],
-            [
                 'Undefined variable: $neverDefined',
                 10,
                 '@layout.latte',
@@ -1449,16 +1464,6 @@ final class LatteTemplatesRuleForPresenterTest extends LatteTemplatesRuleTest
             [
                 'Component with name "header" probably doesn\'t exist.',
                 11,
-                '@layout.latte',
-            ],
-            [
-                'Component with name "header" probably doesn\'t exist.',
-                11,
-                '@layout.latte',
-            ],
-            [
-                'Component with name "footer" probably doesn\'t exist.',
-                13,
                 '@layout.latte',
             ],
             [

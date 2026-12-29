@@ -2,6 +2,9 @@
 
 ## [unreleased]
 
+### Fixed
+- Fixed analysis of layout templates
+
 ### Removed
 - Drop support for PHP older than 8.2 (**BC break**)
 - Drop support for Latte 2 (**BC break**)

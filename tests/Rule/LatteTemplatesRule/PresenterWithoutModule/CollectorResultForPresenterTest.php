@@ -58,6 +58,13 @@ final class CollectorResultForPresenterTest extends CollectorResultTest
             'TEMPLATE @layout.latte VariablesPresenter::differentRenderConditional ["startup","startupParent","presenter","control","flashes"] ["parentForm","header","footer"]',
             'TEMPLATE @layout.latte VariablesPresenter::differentRenderIndirect(different) ["startup","startupParent","presenter","control","flashes","fromDifferentRender"] ["parentForm","header","footer"]',
             'TEMPLATE @layout.latte VariablesPresenter::differentRenderConditional(different) ["startup","startupParent","presenter","control","flashes","fromDifferentRender"] ["parentForm","header","footer"]',
+            'TEMPLATE variableLayout.latte VariablesPresenter::variableLayout ["startup","startupParent","presenter","control","flashes","layoutFile"] ["parentForm","header","footer"]',
+            'TEMPLATE missingLayout.latte VariablesPresenter::missingLayout ["startup","startupParent","presenter","control","flashes"] ["parentForm","header","footer"]',
+            'TEMPLATE missingExtends.latte VariablesPresenter::missingExtends ["startup","startupParent","presenter","control","flashes"] ["parentForm","header","footer"]',
+            'TEMPLATE customMissingLayout.latte VariablesPresenter::fileWithMissingLayout ["startup","startupParent","presenter","control","flashes"] ["parentForm","header","footer"]',
+            'TEMPLATE customMissingLayout.latte VariablesPresenter:: ["startup","startupParent","presenter","control","flashes"] ["parentForm","header","footer"]',
+            'TEMPLATE layoutNone.latte VariablesPresenter:: ["startup","startupParent","presenter","control","flashes"] ["parentForm","header","footer"]',
+            'TEMPLATE layoutAuto.latte VariablesPresenter:: ["startup","startupParent","presenter","control","flashes"] ["parentForm","header","footer"]',
             'NODE NetteApplicationUIPresenter {"className":"ParentPresenter"}',
             'NODE NetteApplicationUIPresenterStandalone {"className":"ParentPresenter"}',
         ], __NAMESPACE__ . '\Fixtures');
@@ -162,7 +169,6 @@ final class CollectorResultForPresenterTest extends CollectorResultTest
             'TEMPLATE @layout.latte ResolvePresenter::recursion ["presenter","control","flashes","variableFromRecursionMethod"] []',
             'TEMPLATE @layout.latte ResolvePresenter::setFile ["presenter","control","flashes"] []',
             'TEMPLATE @layout.latte ResolvePresenter::sendTemplate ["presenter","control","flashes","send"] []',
-            'TEMPLATE @layout.latte ResolvePresenter:: ["presenter","control","flashes"] []',
         ]);
     }
 
