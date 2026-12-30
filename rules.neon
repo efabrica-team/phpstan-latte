@@ -6,5 +6,6 @@ services:
         factory: Efabrica\PHPStanLatte\Rule\LatteTemplatesRule()
         arguments:
             phpstanCommand: %latte.features.phpstanCommand%
+            featureAnalyseTemplatesWithTemplateType: %latte.features.analyseTemplatesWithTemplateType%
         tags:
             - phpstan.rules.rule

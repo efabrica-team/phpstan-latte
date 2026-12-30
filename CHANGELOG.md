@@ -3,9 +3,11 @@
 ## [unreleased]
 
 ### Added
+- Feature flag `analyseTemplatesWithTemplateType` - analyses templates with `{templateType}` which are not rendered by any presenter or control
 - Latte 3.1 support
 
 ### Fixed
+- Template parameters passed as object of non-final class
 - Fixed analysis of layout templates
 
 ### Removed

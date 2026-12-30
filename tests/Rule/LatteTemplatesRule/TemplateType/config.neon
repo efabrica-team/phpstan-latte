@@ -1,0 +1,13 @@
+parameters:
+    latte:
+        features:
+            analyseTemplatesWithTemplateType: true
+            analyseLayoutFiles: false
+
+services:
+    latteAnalysedTemplatesRegistry!:
+        class: Efabrica\PHPStanLatte\Analyser\AnalysedTemplatesRegistry
+        arguments:
+            analysedPaths: [%rootDir%/../../../tests/Rule/LatteTemplatesRule/TemplateType/Fixtures]
+            fileExcluder: @fileExcluderAnalyse
+            reportUnanalysedTemplates: false
