@@ -10,6 +10,6 @@ final class TemplateTypePresenter extends Presenter
 {
     public function renderDefault(): void
     {
-        $this->template->fromPresenter = 1;
+        $this->template->variableFromPresenter = 1;
     }
 }
